@@ -292,6 +292,12 @@ import {
   SidebarSectionPlaceholder,
 } from "./sidebar/SidebarListMarkers";
 import { FORK_COPY } from "../fork/forkCopy";
+import { BotsSidebarList } from "../fork/BotsSidebarList";
+import {
+  useBotsSidebarListShown,
+  useWithoutBotEnvironments,
+  useWithoutBotThreads,
+} from "../fork/botThreads";
 import { startNewThreadWithoutProject } from "../fork/newThreadNoProject";
 import { useScratchProject } from "../hooks/useScratchProject";
 import { readThreadParked, setThreadParked } from "../fork/parkedThreadActions";
@@ -543,7 +549,10 @@ function useSidebarThreads(input: {
   } = partition;
   // Older settled threads load in pages; the shelf lists them only as far as they are loaded.
   const olderSettledShelf = useOlderSettledShelf({
-    scopes: olderSettledScopes([...serverConfigs.keys()], scopedProjectKeys),
+    scopes: olderSettledScopes(
+      useWithoutBotEnvironments([...serverConfigs.keys()]),
+      scopedProjectKeys,
+    ),
     expanded: settledShelfExpanded,
     visibleCount: settledVisibleCount,
   });
@@ -1107,7 +1116,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   const threadSearchInputRef = useRef<HTMLInputElement>(null);
   const [threadSearchQuery, setThreadSearchQuery] = useState("");
   const [searchHighlightKey, setSearchHighlightKey] = useState<string | null>(null);
-  const connectedEnvironmentIds = useConnectedEnvironmentIds();
+  const connectedEnvironmentIds = useWithoutBotEnvironments(useConnectedEnvironmentIds());
   const queuePendingFileDrop = useSidebarPendingFileDropStore((s) => s.queuePendingFileDrop);
   const clearPendingFileDrop = useSidebarPendingFileDropStore((s) => s.clearPendingFileDrop);
   const [renamingThreadRef, setRenamingThreadRef] = useState<ScopedThreadRef | null>(null);
@@ -1192,7 +1201,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
             ),
           ),
         );
-  const threads = useQuietThreadShells();
+  const threads = useWithoutBotThreads(useQuietThreadShells());
   const promotingDraftThreadKeys = usePromotingDraftThreadKeys();
   const listedThreads =
     promotingDraftThreadKeys.length === 0
@@ -1207,6 +1216,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
       ? null
       : scopedThreadKey(resolveListedAncestorThreadRef(routeThreadRef, threads));
   const isSearchingThreads = threadSearchQuery.trim().length > 0;
+  const showBotsList = useBotsSidebarListShown(isSearchingThreads);
   // The open draft's first send names its thread in place; a finalized draft reached by
   // navigation resolves through its redirect instead, and still reveals.
   const routeKeyInPlace = routeDraftThread?.promotedTo != null;
@@ -3474,7 +3484,8 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
           </SidebarGroup>
         }
       >
-        <SidebarGroup className="flex-1" role="presentation">
+        {showBotsList ? <BotsSidebarList /> : null}
+        <SidebarGroup className={showBotsList ? "hidden" : "flex-1"} role="presentation">
           {isSearchingThreads ? (
             threadSearchResults.length > 0 ? (
               <DndContext
