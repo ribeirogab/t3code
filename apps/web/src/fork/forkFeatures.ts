@@ -85,6 +85,15 @@ export const FORK_FEATURES = [
     searchTerms: ["fork parked park unpark shelf hide keep long lived threads sidebar settled"],
   },
   {
+    key: "botThreads",
+    section: "Sidebar",
+    searchId: "fork-bot-threads",
+    title: "Bot threads",
+    description:
+      "Keep threads of bots environments out of the list, and watch them from the Bots page.",
+    searchTerms: ["fork bots bot threads environment watch read only footer robot folders"],
+  },
+  {
     key: "sidebarFooterFork",
     section: "Sidebar",
     searchId: "fork-sidebar-footer-fork",

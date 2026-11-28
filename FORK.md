@@ -4,7 +4,7 @@ Personal fork of [pingdotgg/t3code](https://github.com/pingdotgg/t3code). The `c
 
 The fork is for the desktop app only. The desktop app renders `apps/web` and bundles `apps/server`, so fork code goes there. Do not change, build, or test the mobile app, the hosted web app, or any other app for the fork. In the surface checklist of `AGENTS.md`, only the desktop app applies.
 
-Fork-owned files: `FORK.md`, `.github/workflows/fork-nightly.yml`, `.github/workflows/fork-ci.yml`, `fork/`, `apps/web/src/fork/`, `apps/web/src/routes/_chat.settings.fork.tsx`, `apps/server/src/fork/`, `packages/contracts/src/fork/`, and `packages/provider-core/src/fork/`. Everything else is upstream, including the line in `AGENTS.md` that points here.
+Fork-owned files: `FORK.md`, `.github/workflows/fork-nightly.yml`, `.github/workflows/fork-ci.yml`, `fork/`, `apps/web/src/fork/`, `apps/web/src/routes/_chat.settings.fork.tsx`, `apps/web/src/routes/_chat.bots.tsx`, `apps/server/src/fork/`, `packages/contracts/src/fork/`, and `packages/provider-core/src/fork/`. Everything else is upstream, including the line in `AGENTS.md` that points here.
 
 ## Local setup
 

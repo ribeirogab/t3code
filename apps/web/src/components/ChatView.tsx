@@ -424,6 +424,7 @@ import { useLocalStorage } from "~/hooks/useLocalStorage";
 import { useComposerHandleContext } from "../composerHandleContext";
 import { useForkFeature } from "../fork/forkFeatures";
 import { useCompactOnDemand } from "../fork/compactOnDemand";
+import { BotWatchBar, useBotWatch } from "../fork/BotWatchBar";
 import { clampFileAttachmentUploadBytes } from "@t3tools/client-runtime/state/attachments";
 import { appAtomRegistry } from "../rpc/atomRegistry";
 import { assetEnvironment } from "../state/assets";
@@ -2061,7 +2062,8 @@ export default function ChatView(props: ChatViewProps) {
     turnDiffSummaries.some((summary) => summary.repositories !== undefined);
   // Provider-native subagents cannot take messages; approvals and questions go to the top-level parent.
   const showProviderSubagentBar = isProviderSubagent;
-  const composerMounted = !showProviderSubagentBar;
+  const botWatch = useBotWatch(routeThreadRef);
+  const composerMounted = !showProviderSubagentBar && botWatch === null;
   const providerSubagentModels = selectedProviderEntry?.models ?? EMPTY_PROVIDER_MODELS;
   // Providers can report dated model ids or aliases.
   const providerSubagentModelSlug = selectedProviderEntry
@@ -4178,6 +4180,13 @@ export default function ChatView(props: ChatViewProps) {
                                 }
                               />
                             ) : null}
+                            {botWatch === null ? null : (
+                              <BotWatchBar
+                                watch={botWatch}
+                                canStop={canInterruptRunningThread}
+                                onStop={onInterruptStable}
+                              />
+                            )}
                             {!composerMounted ? null : (
                               <ChatComposer
                                 canOperateThread={canOperateThread}

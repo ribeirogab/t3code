@@ -52,6 +52,7 @@ import { useSidebarFooterItems } from "~/fork/sidebarFooterItems";
 import { observeResize } from "~/lib/observeResize";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 import { FORK_COPY } from "~/fork/forkCopy";
+import { BotsFooterIcon } from "~/fork/BotsFooterIcon";
 
 export const SidebarChromeHeader = memo(function SidebarChromeHeader({
   isElectron,
@@ -327,6 +328,16 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
               icon={<ChartNoAxesColumnIcon />}
               label={gt`Usage`}
               onClick={handleUsageClick}
+            />
+          ) : null}
+          {footerItems.bots ? (
+            <SidebarUtilityItem
+              icon={<BotsFooterIcon />}
+              label={FORK_COPY.bots}
+              onClick={() => {
+                closeMobileSidebar();
+                void navigate({ to: "/bots" });
+              }}
             />
           ) : null}
         </>
