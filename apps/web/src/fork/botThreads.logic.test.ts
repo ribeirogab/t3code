@@ -14,6 +14,7 @@ import {
   resolveBotFolderFilter,
   resolveBotRowDetail,
   resolveBotState,
+  resolveBotsDot,
   type BotRun,
 } from "./botThreads.logic";
 
@@ -40,6 +41,8 @@ function run(
     blockedOnThreadWait: false,
     connectionPhase: "connected",
     pendingBackgroundTasks: [],
+    hasActionableProposedPlan: false,
+    interactionMode: "default",
     ...overrides,
   };
 }
@@ -158,6 +161,38 @@ describe("botOverviewCounts", () => {
     ]);
     expect(resolveBotState(groups[0]!.runs[0]!)).toBe("attention");
     expect(botOverviewCounts(groups, nowMs).working).toBe(1);
+  });
+});
+
+describe("resolveBotsDot", () => {
+  const at = "2026-11-28T10:00:00.000Z";
+
+  it("shows working even when other bots have unread finished runs", () => {
+    expect(resolveBotsDot([run("a", "Scout: a", at, working()), run("b", "Digest: b", at)])).toBe(
+      "working",
+    );
+  });
+
+  it("puts a bot waiting for the owner first, then a failure", () => {
+    expect(
+      resolveBotsDot([
+        run("a", "Scout: a", at, working()),
+        run("b", "Digest: b", at, failed("boom")),
+        run("c", "Triage: c", at, { hasPendingUserInput: true }),
+      ]),
+    ).toBe("attention");
+    expect(
+      resolveBotsDot([run("a", "Scout: a", at, working()), run("b", "Digest: b", at, failed("x"))]),
+    ).toBe("failed");
+  });
+
+  it("has no dot when every bot is idle or offline", () => {
+    expect(
+      resolveBotsDot([
+        run("a", "Scout: a", at),
+        run("b", "Digest: b", at, { connectionPhase: "offline" }),
+      ]),
+    ).toBeNull();
   });
 });
 

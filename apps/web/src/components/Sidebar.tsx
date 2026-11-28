@@ -295,8 +295,8 @@ import { FORK_COPY } from "../fork/forkCopy";
 import { BotsSidebarList } from "../fork/BotsSidebarList";
 import {
   useBotsSidebarListShown,
-  useWithoutBotEnvironments,
-  useWithoutBotThreads,
+  useWithoutBotEnvironmentIds,
+  useWithoutBotItems,
 } from "../fork/botThreads";
 import { startNewThreadWithoutProject } from "../fork/newThreadNoProject";
 import { useScratchProject } from "../hooks/useScratchProject";
@@ -550,7 +550,7 @@ function useSidebarThreads(input: {
   // Older settled threads load in pages; the shelf lists them only as far as they are loaded.
   const olderSettledShelf = useOlderSettledShelf({
     scopes: olderSettledScopes(
-      useWithoutBotEnvironments([...serverConfigs.keys()]),
+      useWithoutBotEnvironmentIds([...serverConfigs.keys()]),
       scopedProjectKeys,
     ),
     expanded: settledShelfExpanded,
@@ -1116,7 +1116,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   const threadSearchInputRef = useRef<HTMLInputElement>(null);
   const [threadSearchQuery, setThreadSearchQuery] = useState("");
   const [searchHighlightKey, setSearchHighlightKey] = useState<string | null>(null);
-  const connectedEnvironmentIds = useWithoutBotEnvironments(useConnectedEnvironmentIds());
+  const connectedEnvironmentIds = useWithoutBotEnvironmentIds(useConnectedEnvironmentIds());
   const queuePendingFileDrop = useSidebarPendingFileDropStore((s) => s.queuePendingFileDrop);
   const clearPendingFileDrop = useSidebarPendingFileDropStore((s) => s.clearPendingFileDrop);
   const [renamingThreadRef, setRenamingThreadRef] = useState<ScopedThreadRef | null>(null);
@@ -1201,7 +1201,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
             ),
           ),
         );
-  const threads = useWithoutBotThreads(useQuietThreadShells());
+  const threads = useWithoutBotItems(useQuietThreadShells());
   const promotingDraftThreadKeys = usePromotingDraftThreadKeys();
   const listedThreads =
     promotingDraftThreadKeys.length === 0

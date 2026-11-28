@@ -89,7 +89,7 @@ function BotOverviewRow(props: {
           )}
         >
           {detail.text}
-          {detail.kind === "task" ? (
+          {detail.kind === "task" && state === "idle" ? (
             <>
               {" · "}
               <BotRelativeTime at={detail.at} />

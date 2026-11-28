@@ -24,6 +24,8 @@ function run(id: string, createdAt: string, overrides: Partial<BotRun> = {}) {
     blockedOnThreadWait: false,
     connectionPhase: "connected",
     pendingBackgroundTasks: [],
+    hasActionableProposedPlan: false,
+    interactionMode: "default",
     lineage: { rootThreadId: ThreadId.make(id), parentThreadId: null, relationshipToParent: null },
     ...overrides,
   } as BotRun;
