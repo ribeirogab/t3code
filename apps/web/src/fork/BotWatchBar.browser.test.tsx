@@ -12,7 +12,7 @@ function run(id: string, createdAt: string, overrides: Partial<BotRun> = {}) {
   return {
     environmentId,
     id: ThreadId.make(id),
-    title: `gabriel/Scout: run ${id}`,
+    title: `personal/Scout: run ${id}`,
     createdAt,
     updatedAt: createdAt,
     runtime: null,
@@ -49,7 +49,7 @@ vi.mock("./botThreads", () => ({
   useOpenBotRun: () => state.openRun,
   useBotsEnvironmentIds: () => new Set(["bots"]),
   useBotGroups: () => state.groups,
-  useBotsEnvironmentLabel: () => "homelab-bots",
+  useBotsEnvironmentLabel: () => "bots-server",
 }));
 vi.mock("../state/entities", () => ({
   useThreadShell: () => state.shell,
@@ -73,7 +73,7 @@ describe("BotWatchBar", () => {
     await expect.element(screen.getByText("Scout")).toBeVisible();
     await expect.element(screen.getByText("Working")).toBeVisible();
     await expect.element(screen.getByText("Run 2 of 3")).toBeVisible();
-    await expect.element(screen.getByText("homelab-bots · read only")).toBeVisible();
+    await expect.element(screen.getByText("bots-server · read only")).toBeVisible();
     await screen.getByRole("button", { name: "Stop" }).click();
     expect(onStop).toHaveBeenCalledOnce();
   });

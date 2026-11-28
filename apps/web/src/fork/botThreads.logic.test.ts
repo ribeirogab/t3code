@@ -57,12 +57,12 @@ function failed(lastError: string): Partial<BotRun> {
 
 describe("parseBotTitle", () => {
   it.each([
-    ["gabriel/Scout: status of x", { folder: "gabriel", bot: "Scout", task: "status of x" }],
+    ["personal/Scout: status of x", { folder: "personal", bot: "Scout", task: "status of x" }],
     ["Scout: x", { folder: null, bot: "Scout", task: "x" }],
     ["x", { folder: null, bot: "x", task: "x" }],
     [
-      "ckt/Digest: Overnight: CI failures",
-      { folder: "ckt", bot: "Digest", task: "Overnight: CI failures" },
+      "work/Digest: Overnight: CI failures",
+      { folder: "work", bot: "Digest", task: "Overnight: CI failures" },
     ],
     ["Scout:x", { folder: null, bot: "Scout:x", task: "Scout:x" }],
     ["a/b/c: d", { folder: null, bot: "a/b/c: d", task: "a/b/c: d" }],
@@ -73,9 +73,9 @@ describe("parseBotTitle", () => {
 
 describe("groupBotRuns", () => {
   const runs = [
-    run("s2", "gabriel/Scout: second", "2026-11-20T10:00:00.000Z"),
-    run("d1", "ckt/Digest: digest", "2026-11-21T10:00:00.000Z"),
-    run("s1", "gabriel/Scout: first", "2026-11-19T10:00:00.000Z"),
+    run("s2", "personal/Scout: second", "2026-11-20T10:00:00.000Z"),
+    run("d1", "work/Digest: digest", "2026-11-21T10:00:00.000Z"),
+    run("s1", "personal/Scout: first", "2026-11-19T10:00:00.000Z"),
     run("x1", "Sentinel: disk", "2026-11-18T10:00:00.000Z"),
     run("o1", "scout: other folder", "2026-11-17T10:00:00.000Z"),
   ];
@@ -83,8 +83,8 @@ describe("groupBotRuns", () => {
   it("keys groups on folder and bot, newest latest run first, runs oldest first", () => {
     const groups = groupBotRuns(runs);
     expect(groups.map((group) => [group.folder, group.name])).toEqual([
-      ["ckt", "Digest"],
-      ["gabriel", "Scout"],
+      ["work", "Digest"],
+      ["personal", "Scout"],
       [null, "Sentinel"],
       [null, "scout"],
     ]);
@@ -97,14 +97,14 @@ describe("groupBotRuns", () => {
   });
 
   it("lists the folders found, sorted", () => {
-    expect(listBotFolders(groupBotRuns(runs))).toEqual(["ckt", "gabriel"]);
+    expect(listBotFolders(groupBotRuns(runs))).toEqual(["personal", "work"]);
   });
 });
 
 describe("folder filter", () => {
   const groups = groupBotRuns([
-    run("s1", "gabriel/Scout: a", "2026-11-20T10:00:00.000Z"),
-    run("d1", "ckt/Digest: b", "2026-11-21T10:00:00.000Z"),
+    run("s1", "personal/Scout: a", "2026-11-20T10:00:00.000Z"),
+    run("d1", "work/Digest: b", "2026-11-21T10:00:00.000Z"),
     run("x1", "Sentinel: c", "2026-11-18T10:00:00.000Z"),
   ]);
   const names = (filter: string) => filterBotGroups(groups, filter).map((group) => group.name);
@@ -114,7 +114,7 @@ describe("folder filter", () => {
   });
 
   it("shows one folder", () => {
-    expect(names("gabriel")).toEqual(["Scout"]);
+    expect(names("personal")).toEqual(["Scout"]);
   });
 
   it("shows bots without a folder under No folder", () => {
@@ -122,8 +122,8 @@ describe("folder filter", () => {
   });
 
   it("reads a saved folder that no longer exists as All", () => {
-    expect(resolveBotFolderFilter("fn", groups)).toBe(ALL_BOT_FOLDERS);
-    expect(resolveBotFolderFilter("ckt", groups)).toBe("ckt");
+    expect(resolveBotFolderFilter("archive", groups)).toBe(ALL_BOT_FOLDERS);
+    expect(resolveBotFolderFilter("work", groups)).toBe("work");
     expect(resolveBotFolderFilter(NO_BOT_FOLDER, groups)).toBe(NO_BOT_FOLDER);
   });
 });
@@ -133,9 +133,9 @@ describe("botOverviewCounts", () => {
 
   it("counts the latest run of each bot and the runs of the last 7 days", () => {
     const groups = groupBotRuns([
-      run("s1", "gabriel/Scout: old", "2026-11-10T10:00:00.000Z", failed("boom")),
-      run("s2", "gabriel/Scout: now", "2026-11-28T11:00:00.000Z", working()),
-      run("d1", "ckt/Digest: b", "2026-11-27T10:00:00.000Z", failed("timeout")),
+      run("s1", "personal/Scout: old", "2026-11-10T10:00:00.000Z", failed("boom")),
+      run("s2", "personal/Scout: now", "2026-11-28T11:00:00.000Z", working()),
+      run("d1", "work/Digest: b", "2026-11-27T10:00:00.000Z", failed("timeout")),
       run("x1", "Sentinel: c", "2026-11-22T10:00:00.000Z"),
       run("x2", "Sentinel: d", "2026-11-20T10:00:00.000Z"),
     ]);
@@ -226,16 +226,16 @@ describe("resolveBotRowDetail", () => {
       "s1",
       "Scout: status",
       "2026-11-28T10:00:00.000Z",
-      failed("\n401 from zapgate\nstack"),
+      failed("\n401 from the inbox\nstack"),
     );
     expect(resolveBotRowDetail(thread, "failed")).toEqual({
       kind: "error",
-      text: "401 from zapgate",
+      text: "401 from the inbox",
     });
   });
 
   it("shows the task and when the run ended otherwise", () => {
-    const thread = run("s1", "gabriel/Scout: status", "2026-11-28T10:00:00.000Z", {
+    const thread = run("s1", "personal/Scout: status", "2026-11-28T10:00:00.000Z", {
       latestRun: { completedAt: "2026-11-28T10:05:00.000Z" } as BotRun["latestRun"],
     });
     expect(resolveBotRowDetail(thread, "idle")).toEqual({
