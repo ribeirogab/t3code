@@ -5,7 +5,8 @@ export type ForkServerFeature =
   | "contextBreakdown"
   | "publishedPorts"
   | "parkedThreads"
-  | "agentLanguage";
+  | "agentLanguage"
+  | "agentSwapCap";
 
 export const ForkFeatureSettings = Schema.Struct({
   master: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(true))),
