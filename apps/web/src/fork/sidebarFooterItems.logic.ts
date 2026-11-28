@@ -2,10 +2,11 @@ import { isForkFeatureOn, type ForkFeatureSettings } from "@t3tools/contracts";
 
 import type { ForkFeature } from "./forkFeatures";
 
-export type SidebarFooterItem = "fork" | "pullRequests" | "usage" | "bots";
+export type SidebarFooterItem = "fork" | "pullRequests" | "issues" | "usage" | "bots";
 
 const HIDDEN_SIDEBAR_FOOTER_ITEMS = {
   pullRequests: "hideSidebarFooterPullRequests",
+  issues: "hideSidebarFooterIssues",
   usage: "hideSidebarFooterUsage",
 } as const satisfies Record<Exclude<SidebarFooterItem, "fork" | "bots">, ForkFeature>;
 

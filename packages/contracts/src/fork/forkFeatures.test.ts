@@ -36,6 +36,7 @@ describe("isForkFeatureOn", () => {
         "hideSidebarFooterUsage",
       ),
     ).toBe(false);
+    expect(isForkFeatureOn({ master: true, features: {} }, "hideSidebarFooterIssues")).toBe(false);
   });
 
   it("restores the active settings when an override ends, and tells the listeners each time", () => {
