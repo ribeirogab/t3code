@@ -110,6 +110,14 @@ export const FORK_FEATURES = [
     searchTerms: ["fork sidebar footer button icon pull requests hide show"],
   },
   {
+    key: "hideSidebarFooterIssues",
+    section: "Sidebar",
+    searchId: "fork-hide-sidebar-footer-issues",
+    title: "Hide Issues in sidebar footer",
+    description: "Leave the Issues button out of the sidebar footer.",
+    searchTerms: ["fork sidebar footer button icon issues hide show"],
+  },
+  {
     key: "hideSidebarFooterUsage",
     section: "Sidebar",
     searchId: "fork-hide-sidebar-footer-usage",
