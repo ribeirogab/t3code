@@ -116,6 +116,14 @@ export const FORK_FEATURES = [
     description: "Tell agents the answer language below.",
     searchTerms: ["fork agent language reply answer portuguese english instructions"],
   },
+  {
+    key: "agentSwapCap",
+    section: "Agents",
+    searchId: "fork-agent-swap-cap-toggle",
+    title: "Agent swap cap",
+    description: "Drop the agent memory throttle when a parent cgroup caps swap.",
+    searchTerms: ["fork agent memory swap cap throttle cgroup memoryhigh oom stall"],
+  },
 ] as const satisfies ReadonlyArray<{
   readonly key: string;
   readonly section: (typeof FORK_FEATURE_SECTIONS)[number];
