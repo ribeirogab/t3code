@@ -26,6 +26,7 @@ export const DEFAULT_FORK_FEATURE_SETTINGS: ForkFeatureSettings = { master: true
 const DEFAULT_OFF_FORK_FEATURES: Readonly<Record<string, string>> = {
   hideSidebarFooterPullRequests: "sidebarFooterPullRequests",
   hideSidebarFooterUsage: "sidebarFooterUsage",
+  hideSidebarFooterIssues: "sidebarFooterIssues",
 };
 
 export function forkFeatureChoice(

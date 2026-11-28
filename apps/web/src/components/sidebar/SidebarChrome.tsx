@@ -52,7 +52,7 @@ import { useSidebarFooterItems } from "~/fork/sidebarFooterItems";
 import { observeResize } from "~/lib/observeResize";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 import { FORK_COPY } from "~/fork/forkCopy";
-import { BotsFooterIcon } from "~/fork/BotsFooterIcon";
+import { BotIcon } from "lucide-react";
 
 export const SidebarChromeHeader = memo(function SidebarChromeHeader({
   isElectron,
@@ -316,7 +316,7 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
               onClick={handlePullRequestsClick}
             />
           ) : null}
-          {issuesSupported && !hiddenEntries.includes("issues") ? (
+          {issuesSupported && footerItems.issues && !hiddenEntries.includes("issues") ? (
             <SidebarUtilityItem
               icon={<IssueGlyph.issue />}
               label={gt({ context: "sidebar link to the list of issues" })`Issues`}
@@ -332,7 +332,7 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
           ) : null}
           {footerItems.bots ? (
             <SidebarUtilityItem
-              icon={<BotsFooterIcon />}
+              icon={<BotIcon />}
               label={FORK_COPY.bots}
               onClick={() => {
                 closeMobileSidebar();
