@@ -22,6 +22,7 @@ import {
   TrimmedNonEmptyString,
   TrimmedString,
 } from "./baseSchemas.ts";
+import { ForkServerSettingsFields, ForkServerSettingsPatchFields } from "./fork/serverSettings.ts";
 import { UsageLimitSourceId } from "./usageLimitSourceId.ts";
 import { UsageModelFilter } from "./usage.ts";
 import { SecretProviderId, SecretProviderSlug } from "./secretReference.ts";
@@ -1685,6 +1686,7 @@ export const ServerSettings = Schema.Struct({
   mcpServers: McpServers.pipe(Schema.withDecodingDefault(Effect.succeed({}))),
   /** Skill names hidden from every agent on this environment. */
   disabledSkills: DisabledSkills.pipe(Schema.withDecodingDefault(Effect.succeed([]))),
+  ...ForkServerSettingsFields,
 });
 export type ServerSettings = typeof ServerSettings.Type;
 
@@ -2084,6 +2086,7 @@ export const ServerSettingsPatch = Schema.Struct({
    */
   mcpServers: Schema.optionalKey(Schema.Record(McpServerName, Schema.NullOr(McpServerConfig))),
   disabledSkills: Schema.optionalKey(DisabledSkills),
+  ...ForkServerSettingsPatchFields,
 });
 export type ServerSettingsPatch = typeof ServerSettingsPatch.Type;
 
