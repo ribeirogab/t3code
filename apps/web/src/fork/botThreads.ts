@@ -18,10 +18,8 @@ import {
   ALL_BOT_FOLDERS,
   filterBotGroups,
   groupBotRuns,
-  latestBotRun,
   listBotFolders,
   resolveBotFolderFilter,
-  resolveBotsDot,
   type BotFolderFilter,
   type BotGroup,
 } from "./botThreads.logic";
@@ -43,20 +41,12 @@ const botGroupsAtom = Atom.make((get): readonly BotGroup<BotThread>[] => {
   );
 }).pipe(Atom.withLabel("fork-bot-groups"));
 
-const botsFooterDotAtom = Atom.make((get) =>
-  resolveBotsDot(get(botGroupsAtom).map(latestBotRun)),
-).pipe(Atom.withLabel("fork-bots-footer-dot"));
-
 export function useBotsEnvironmentIds(): ReadonlySet<EnvironmentId> {
   return useAtomValue(botsEnvironmentIdsAtom);
 }
 
 export function useBotsEnvironmentLabel(): string | null {
   return useAtomValue(botsEnvironmentLabelAtom);
-}
-
-export function useBotsFooterDot() {
-  return useAtomValue(botsFooterDotAtom);
 }
 
 export function useBotGroups(): readonly BotGroup<BotThread>[] {
