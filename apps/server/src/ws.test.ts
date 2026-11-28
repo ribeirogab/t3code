@@ -142,6 +142,7 @@ import * as ThreadWorkspaceService from "./project/ThreadWorkspaceService.ts";
 import * as McpAppRequests from "./mcpApps/McpAppRequests.ts";
 import * as AgentMcpServers from "./mcp/AgentMcpServers.ts";
 import * as McpSignIn from "./mcpApps/McpSignIn.ts";
+import * as PublishedPorts from "./fork/publishedPorts/PublishedPorts.ts";
 import * as ModelManifest from "./provider/ModelManifest.ts";
 import * as Orchestrator from "./orchestration-v2/Orchestrator.ts";
 import * as OtlpEndpointCheck from "./observability/OtlpEndpointCheck.ts";
@@ -1637,6 +1638,7 @@ const layerUnusedConfigRpcServices = Layer.mergeAll(
   Layer.mock(McpAppRequests.McpAppRequests)({}),
   Layer.mock(McpSignIn.McpSignIn)({}),
   Layer.mock(AgentMcpServers.AgentMcpServers)({}),
+  Layer.mock(PublishedPorts.PublishedPorts)({}),
   Layer.mock(ModelManifest.ModelManifest)({}),
   Layer.mock(OrchestrationEventStore.OrchestrationEventStore)({}),
   Layer.mock(Orchestrator.OrchestratorV2)({}),
