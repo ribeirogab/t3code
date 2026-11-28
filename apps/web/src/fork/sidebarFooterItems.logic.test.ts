@@ -14,6 +14,9 @@ describe("sidebarFooterItemVisible", () => {
     [true, {}, "pullRequests", true],
     [true, { hideSidebarFooterPullRequests: true }, "pullRequests", false],
     [false, { hideSidebarFooterPullRequests: true }, "pullRequests", true],
+    [true, {}, "issues", true],
+    [true, { hideSidebarFooterIssues: true }, "issues", false],
+    [false, { hideSidebarFooterIssues: true }, "issues", true],
   ] as const)("master %s, features %j: %s visible is %s", (master, features, item, expected) => {
     expect(sidebarFooterItemVisible({ master, features }, item)).toBe(expected);
   });

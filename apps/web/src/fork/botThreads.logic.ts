@@ -1,7 +1,7 @@
 import { scopedThreadKey, scopeThreadRef } from "@t3tools/client-runtime/environment";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
 
-import { resolveSidebarRowStatus, resolveSidebarThreadStatus } from "~/components/Sidebar.logic";
+import { resolveSidebarThreadStatus } from "~/components/Sidebar.logic";
 
 export interface BotTitle {
   readonly folder: string | null;
@@ -158,15 +158,6 @@ export function resolveBotState(run: BotRun): BotState {
     case "ready":
       return run.latestRun?.status === "failed" ? "failed" : "idle";
   }
-}
-
-export type BotsDot = "attention" | "failed" | "working" | null;
-
-export function resolveBotsDot(latestRuns: readonly BotRun[]): BotsDot {
-  const states = new Set(latestRuns.map(resolveBotState));
-  if (states.has("attention")) return "attention";
-  if (latestRuns.some((run) => resolveSidebarRowStatus(run) === "failed")) return "failed";
-  return states.has("working") ? "working" : null;
 }
 
 export interface BotOverviewCounts {
