@@ -19,9 +19,6 @@ const sidebarFooterItemAtom = Atom.family((item: SidebarFooterItem) =>
 export function useSidebarFooterItems() {
   return {
     fork: useAtomValue(sidebarFooterItemAtom("fork")),
-    pullRequests: useAtomValue(sidebarFooterItemAtom("pullRequests")),
-    issues: useAtomValue(sidebarFooterItemAtom("issues")),
-    usage: useAtomValue(sidebarFooterItemAtom("usage")),
     bots: useAtomValue(sidebarFooterItemAtom("bots")),
   };
 }

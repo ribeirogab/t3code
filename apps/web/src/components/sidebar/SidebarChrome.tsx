@@ -311,21 +311,21 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
               onClick={handleForkClick}
             />
           ) : null}
-          {pullRequestsSupported && footerItems.pullRequests && !hiddenEntries.includes("pullRequests") ? (
+          {pullRequestsSupported && !hiddenEntries.includes("pullRequests") ? (
             <SidebarUtilityItem
               icon={<PullRequestGlyph.pullRequest />}
               label={gt`Pull requests`}
               onClick={handlePullRequestsClick}
             />
           ) : null}
-          {issuesSupported && footerItems.issues && !hiddenEntries.includes("issues") ? (
+          {issuesSupported && !hiddenEntries.includes("issues") ? (
             <SidebarUtilityItem
               icon={<IssueGlyph.issue />}
               label={gt({ context: "sidebar link to the list of issues" })`Issues`}
               onClick={handleIssuesClick}
             />
           ) : null}
-          {footerItems.usage && !hiddenEntries.includes("usage") ? (
+          {!hiddenEntries.includes("usage") ? (
             <SidebarUtilityItem
               icon={<ChartNoAxesColumnIcon />}
               label={gt`Usage`}

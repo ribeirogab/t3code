@@ -23,11 +23,7 @@ export const ForkFeatureSettingsPatch = Schema.Struct({
 
 export const DEFAULT_FORK_FEATURE_SETTINGS: ForkFeatureSettings = { master: true, features: {} };
 
-const DEFAULT_OFF_FORK_FEATURES: Readonly<Record<string, string>> = {
-  hideSidebarFooterPullRequests: "sidebarFooterPullRequests",
-  hideSidebarFooterUsage: "sidebarFooterUsage",
-  hideSidebarFooterIssues: "sidebarFooterIssues",
-};
+const DEFAULT_OFF_FORK_FEATURES: Readonly<Record<string, string>> = {};
 
 export function forkFeatureChoice(
   features: ForkFeatureSettings["features"],
