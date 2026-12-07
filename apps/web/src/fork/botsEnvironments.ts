@@ -34,12 +34,6 @@ export const hasBotsEnvironmentAtom = Atom.make((get) => get(botsEnvironmentIdsA
   Atom.withLabel("fork-has-bots-environment"),
 );
 
-export const botsEnvironmentLabelAtom = Atom.make((get): string | null => {
-  const [environmentId] = get(botsEnvironmentIdsAtom);
-  if (environmentId === undefined) return null;
-  return get(environmentCatalog.catalogValueAtom).entries.get(environmentId)?.target.label ?? null;
-}).pipe(Atom.withLabel("fork-bots-environment-label"));
-
 function threadRouteParts(pathname: string): [EnvironmentId, ThreadId] | null {
   const parts = pathname.replace(/\/$/, "").split("/");
   if (parts.length !== 3 || parts[0] !== "") return null;

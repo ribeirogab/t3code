@@ -51,6 +51,7 @@ import { useSidebarFooterItems } from "~/fork/sidebarFooterItems";
 import { observeResize } from "~/lib/observeResize";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 import { FORK_COPY } from "~/fork/forkCopy";
+import { useBotsPage } from "~/fork/botThreads";
 import { BotIcon } from "lucide-react";
 
 export const SidebarChromeHeader = memo(function SidebarChromeHeader({
@@ -245,6 +246,7 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
   const pullRequestsSupported = usePullRequestsSupported();
   const issuesSupported = useIssuesSupported();
   const footerItems = useSidebarFooterItems();
+  const { onBotsPage } = useBotsPage();
   const closeMobileSidebar = () => {
     if (isMobile) {
       setOpenMobile(false);
@@ -284,7 +286,7 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
 
   return (
     <SidebarMenu className="flex-row items-center">
-      {isOnUtilityPage ? (
+      {onBotsPage ? null : isOnUtilityPage ? (
         <SidebarMenuItem className="min-w-0 flex-1">
           <SidebarMenuButton onClick={handleBackClick}>
             <ArrowLeftIcon />

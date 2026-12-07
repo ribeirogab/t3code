@@ -8,17 +8,11 @@ import * as Schema from "effect/Schema";
 import { useLocalStorage } from "~/hooks/useLocalStorage";
 import { environmentThreadShells } from "~/state/threads";
 
-import {
-  BOTS_PAGE_PATH,
-  botsEnvironmentIdsAtom,
-  botsEnvironmentLabelAtom,
-  botsRouteRunKey,
-} from "./botsEnvironments";
+import { BOTS_PAGE_PATH, botsEnvironmentIdsAtom, botsRouteRunKey } from "./botsEnvironments";
 import {
   ALL_BOT_FOLDERS,
   filterBotGroups,
   groupBotRuns,
-  listBotFolders,
   resolveBotFolderFilter,
   type BotFolderFilter,
   type BotGroup,
@@ -27,6 +21,8 @@ import {
 export type BotThread = EnvironmentThreadShell;
 
 const BOT_FOLDER_KEY = "t3code:fork:bot-folder";
+const COLLAPSED_BOT_FOLDERS_KEY = "t3code:fork:bot-collapsed-folders";
+const COLLAPSED_BOT_FOLDERS_SCHEMA = Schema.Array(Schema.String);
 
 const botGroupsAtom = Atom.make((get): readonly BotGroup<BotThread>[] => {
   const ids = get(botsEnvironmentIdsAtom);
@@ -43,10 +39,6 @@ const botGroupsAtom = Atom.make((get): readonly BotGroup<BotThread>[] => {
 
 export function useBotsEnvironmentIds(): ReadonlySet<EnvironmentId> {
   return useAtomValue(botsEnvironmentIdsAtom);
-}
-
-export function useBotsEnvironmentLabel(): string | null {
-  return useAtomValue(botsEnvironmentLabelAtom);
 }
 
 export function useBotGroups(): readonly BotGroup<BotThread>[] {
@@ -83,17 +75,34 @@ export function useBotFolderFilter(groups: readonly BotGroup<BotThread>[]) {
   const filter = resolveBotFolderFilter(saved, groups);
   return {
     filter,
-    folders: listBotFolders(groups),
     visibleGroups: filterBotGroups(groups, filter),
     setFilter: (next: BotFolderFilter) => setSaved(next),
   };
 }
 
+export function useCollapsedBotFolders() {
+  const [collapsed, setCollapsed] = useLocalStorage(
+    COLLAPSED_BOT_FOLDERS_KEY,
+    [] as readonly string[],
+    COLLAPSED_BOT_FOLDERS_SCHEMA,
+  );
+  return {
+    collapsed: new Set(collapsed),
+    toggle: (folder: string) =>
+      setCollapsed((current) =>
+        current.includes(folder)
+          ? current.filter((entry) => entry !== folder)
+          : [...current, folder],
+      ),
+  };
+}
+
 export function useOpenBotRun() {
   const navigate = useNavigate();
-  return (run: Pick<BotThread, "environmentId" | "id">) =>
+  return (run: Pick<BotThread, "environmentId" | "id">, options?: { readonly replace?: boolean }) =>
     navigate({
       to: "/$environmentId/$threadId",
       params: { environmentId: run.environmentId, threadId: run.id },
+      replace: options?.replace ?? false,
     });
 }

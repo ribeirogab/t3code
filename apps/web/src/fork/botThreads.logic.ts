@@ -1,7 +1,13 @@
 import { scopedThreadKey, scopeThreadRef } from "@t3tools/client-runtime/environment";
-import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
+import {
+  resolveThreadWorkingStartedAt,
+  type EnvironmentThreadShell,
+} from "@t3tools/client-runtime/state/models";
+import { formatDuration } from "@t3tools/shared/orchestrationTimingCopy";
 
 import { resolveSidebarThreadStatus } from "~/components/Sidebar.logic";
+import type { TimelineEntry } from "~/session-logic";
+import { formatRelativeTime } from "~/timestampFormat";
 
 export interface BotTitle {
   readonly folder: string | null;
@@ -30,6 +36,7 @@ export type BotRun = Pick<
   | "latestRun"
   | "hasPendingApprovals"
   | "hasPendingUserInput"
+  | "pendingUserInputAt"
   | "pendingSubagentRequest"
   | "pendingGuestMessageCount"
   | "blockedOnThreadWait"
@@ -86,18 +93,22 @@ export const NO_BOT_FOLDER = "/none";
 
 export type BotFolderFilter = typeof ALL_BOT_FOLDERS | typeof NO_BOT_FOLDER | string;
 
-export function listBotFolders(groups: readonly BotGroup<BotRun>[]): string[] {
-  const folders = new Set<string>();
-  for (const group of groups) if (group.folder !== null) folders.add(group.folder);
-  return [...folders].toSorted((left, right) => left.localeCompare(right));
+function botFolderKey(folder: string | null): string {
+  return folder ?? NO_BOT_FOLDER;
+}
+
+export function botFolderLabel(filter: BotFolderFilter): string {
+  if (filter === ALL_BOT_FOLDERS) return "All environments";
+  if (filter === NO_BOT_FOLDER) return "No environment";
+  return filter;
 }
 
 export function resolveBotFolderFilter(
   saved: string,
   groups: readonly BotGroup<BotRun>[],
 ): BotFolderFilter {
-  if (saved === NO_BOT_FOLDER) return NO_BOT_FOLDER;
-  return groups.some((group) => group.folder === saved) ? saved : ALL_BOT_FOLDERS;
+  if (saved === ALL_BOT_FOLDERS) return ALL_BOT_FOLDERS;
+  return groups.some((group) => botFolderKey(group.folder) === saved) ? saved : ALL_BOT_FOLDERS;
 }
 
 export function filterBotGroups<T extends BotRun>(
@@ -105,8 +116,33 @@ export function filterBotGroups<T extends BotRun>(
   filter: BotFolderFilter,
 ): BotGroup<T>[] {
   if (filter === ALL_BOT_FOLDERS) return [...groups];
-  const folder = filter === NO_BOT_FOLDER ? null : filter;
-  return groups.filter((group) => group.folder === folder);
+  return groups.filter((group) => botFolderKey(group.folder) === filter);
+}
+
+interface BotSection<T extends BotRun> {
+  readonly folder: string;
+  readonly groups: readonly BotGroup<T>[];
+}
+
+function bySectionOrder(left: string, right: string): number {
+  if (left === NO_BOT_FOLDER) return 1;
+  if (right === NO_BOT_FOLDER) return -1;
+  return left.localeCompare(right);
+}
+
+export function sectionBotGroups<T extends BotRun>(
+  groups: readonly BotGroup<T>[],
+): BotSection<T>[] {
+  const sections = new Map<string, BotGroup<T>[]>();
+  for (const group of groups) {
+    const folder = botFolderKey(group.folder);
+    const section = sections.get(folder);
+    if (section) section.push(group);
+    else sections.set(folder, [group]);
+  }
+  return [...sections.keys()]
+    .toSorted(bySectionOrder)
+    .map((folder) => ({ folder, groups: sections.get(folder)! }));
 }
 
 export type BotState =
@@ -160,41 +196,39 @@ export function resolveBotState(run: BotRun): BotState {
   }
 }
 
-export interface BotOverviewCounts {
-  readonly working: number;
-  readonly failed: number;
-  readonly idle: number;
-  readonly runsThisWeek: number;
+const OPEN_ORDER: readonly BotState[] = ["attention", "working", "failed", "idle"];
+
+export function pickBotRunToOpen<T extends BotRun>(groups: readonly BotGroup<T>[]): T | null {
+  for (const state of OPEN_ORDER) {
+    const group = groups.find((candidate) => resolveBotState(latestBotRun(candidate)) === state);
+    if (group) return latestBotRun(group);
+  }
+  const first = groups[0];
+  return first ? latestBotRun(first) : null;
 }
 
-const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+export interface BotStateCounts {
+  readonly attention: number;
+  readonly working: number;
+  readonly failed: number;
+}
 
-export function botOverviewCounts(
-  groups: readonly BotGroup<BotRun>[],
-  nowMs: number,
-): BotOverviewCounts {
+export function countBotStates(groups: readonly BotGroup<BotRun>[]): BotStateCounts {
+  let attention = 0;
   let working = 0;
   let failed = 0;
-  let idle = 0;
-  let runsThisWeek = 0;
   for (const group of groups) {
     const state = resolveBotState(latestBotRun(group));
-    if (state === "working" || state === "attention") working += 1;
+    if (state === "attention") attention += 1;
+    else if (state === "working") working += 1;
     else if (state === "failed") failed += 1;
-    else if (state === "idle") idle += 1;
-    for (const run of group.runs) {
-      if (nowMs - Date.parse(run.createdAt) <= WEEK_MS) runsThisWeek += 1;
-    }
   }
-  return { working, failed, idle, runsThisWeek };
+  return { attention, working, failed };
 }
 
 export interface BotRunPosition<T extends BotRun> {
   readonly group: BotGroup<T>;
   readonly number: number;
-  readonly total: number;
-  readonly previous: T | null;
-  readonly next: T | null;
 }
 
 export function findBotRunPosition<T extends BotRun>(
@@ -203,21 +237,14 @@ export function findBotRunPosition<T extends BotRun>(
 ): BotRunPosition<T> | null {
   for (const group of groups) {
     const index = group.runs.findIndex((run) => botRunKey(run) === runKey);
-    if (index === -1) continue;
-    return {
-      group,
-      number: index + 1,
-      total: group.runs.length,
-      previous: group.runs[index - 1] ?? null,
-      next: group.runs[index + 1] ?? null,
-    };
+    if (index !== -1) return { group, number: index + 1 };
   }
   return null;
 }
 
 export type BotRowDetail =
   | { readonly kind: "error"; readonly text: string }
-  | { readonly kind: "task"; readonly text: string; readonly at: string };
+  | { readonly kind: "task"; readonly text: string };
 
 function firstLine(text: string): string {
   return (
@@ -229,19 +256,68 @@ function firstLine(text: string): string {
 }
 
 export function resolveBotRowDetail(run: BotRun, state: BotState): BotRowDetail {
-  const task = parseBotTitle(run.title).task;
   if (state === "failed") {
     const error = firstLine(run.runtime?.lastError ?? "");
     if (error !== "") return { kind: "error", text: error };
   }
-  return { kind: "task", text: task, at: run.latestRun?.completedAt ?? run.updatedAt };
+  return { kind: "task", text: parseBotTitle(run.title).task };
 }
 
-export function recentBotRuns(
-  group: BotGroup<BotRun>,
-  limit: number,
-): { readonly key: string; readonly state: BotState }[] {
-  return group.runs
-    .slice(-limit)
-    .map((run) => ({ key: botRunKey(run), state: resolveBotState(run) }));
+function runStartedAt(run: BotRun): string {
+  return resolveThreadWorkingStartedAt(run) ?? run.latestRun?.startedAt ?? run.createdAt;
+}
+
+function runEndedAt(run: BotRun): string {
+  return run.latestRun?.completedAt ?? run.updatedAt;
+}
+
+export function botRunSince(run: BotRun, state: BotState): string {
+  if (state === "working") return runStartedAt(run);
+  if (state === "attention") return run.pendingUserInputAt ?? run.updatedAt;
+  if (state === "failed" || state === "idle") return runEndedAt(run);
+  return run.updatedAt;
+}
+
+function formatBotDuration(ms: number): string {
+  const seconds = Math.max(0, Math.floor(ms / 1000));
+  return seconds < 60 ? `${seconds}s` : formatDuration(seconds * 1000);
+}
+
+function ago(at: string, nowMs: number): string {
+  const parts = formatRelativeTime(at, nowMs);
+  return parts === null || parts.suffix === null ? "just now" : `${parts.value} ago`;
+}
+
+function runDuration(run: BotRun): string | null {
+  const startedAt = run.latestRun?.startedAt;
+  const completedAt = run.latestRun?.completedAt;
+  if (!startedAt || !completedAt) return null;
+  return formatDuration(Date.parse(completedAt) - Date.parse(startedAt));
+}
+
+export function botRunStatusText(run: BotRun, state: BotState, nowMs: number): string | null {
+  const since = botRunSince(run, state);
+  const duration = runDuration(run);
+  switch (state) {
+    case "working":
+      return `Working for ${formatBotDuration(nowMs - Date.parse(since))}`;
+    case "attention":
+      return `Waiting for you for ${formatBotDuration(nowMs - Date.parse(since))}`;
+    case "failed":
+      return `Failed ${ago(since, nowMs)}${duration === null ? "" : `, after ${duration}`}`;
+    case "idle":
+      if (run.latestRun === null) return null;
+      return `Finished ${ago(since, nowMs)}${duration === null ? "" : `, took ${duration}`}`;
+    default:
+      return null;
+  }
+}
+
+export function withoutBotPrompt(
+  entries: ReadonlyArray<TimelineEntry>,
+): ReadonlyArray<TimelineEntry> {
+  const index = entries.findIndex(
+    (entry) => entry.kind === "message" && entry.message.role === "user",
+  );
+  return index === -1 ? entries : entries.toSpliced(index, 1);
 }
