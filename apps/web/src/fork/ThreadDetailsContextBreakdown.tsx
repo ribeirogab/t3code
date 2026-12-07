@@ -14,6 +14,7 @@ import { ChevronRightIcon } from "lucide-react";
 import { useState } from "react";
 
 import { ThreadDetailsContext } from "~/components/chat/ThreadDetailsUsage";
+import { useFormattingLocale } from "~/i18n/I18nProvider";
 import { formatContextWindowTokens } from "~/lib/contextWindow";
 import { cn } from "~/lib/utils";
 import { useEnvironmentQuery } from "~/state/query";
@@ -131,6 +132,7 @@ function CategoryRow(props: {
   readonly category: ForkContextUsageCategory;
   readonly maxTokens: number | null;
 }) {
+  const locale = useFormattingLocale();
   const deferred = props.maxTokens === null;
   return (
     <>
@@ -139,7 +141,7 @@ function CategoryRow(props: {
         {props.category.name}
       </span>
       <span className={cn("text-end text-muted-foreground", deferred && "opacity-60")}>
-        {formatContextWindowTokens(props.category.tokens)}
+        {formatContextWindowTokens(props.category.tokens, locale)}
       </span>
       <span className={cn("text-end", deferred && "text-muted-foreground opacity-60")}>
         {props.maxTokens === null ? null : percentOf(props.category.tokens, props.maxTokens)}
@@ -180,10 +182,11 @@ function GroupRows(props: { readonly group: ForkContextUsageGroup }) {
 }
 
 function GroupEntry(props: { readonly name: string; readonly tokens: number }) {
+  const locale = useFormattingLocale();
   return (
     <>
       <span className="truncate">{props.name}</span>
-      <span className="text-end">{formatContextWindowTokens(props.tokens)}</span>
+      <span className="text-end">{formatContextWindowTokens(props.tokens, locale)}</span>
     </>
   );
 }

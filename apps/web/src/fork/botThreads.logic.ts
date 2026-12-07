@@ -3,9 +3,9 @@ import {
   resolveThreadWorkingStartedAt,
   type EnvironmentThreadShell,
 } from "@t3tools/client-runtime/state/models";
+import { resolveThreadListStatus } from "@t3tools/client-runtime/state/thread-status";
 import { formatDuration } from "@t3tools/shared/orchestrationTimingCopy";
 
-import { resolveSidebarThreadStatus } from "~/components/Sidebar.logic";
 import type { TimelineEntry } from "~/session-logic";
 import { formatRelativeTime } from "~/timestampFormat";
 
@@ -169,7 +169,7 @@ function connectionState(run: BotRun): BotState | null {
 }
 
 export function resolveBotState(run: BotRun): BotState {
-  const status = resolveSidebarThreadStatus(run);
+  const status = resolveThreadListStatus(run);
   switch (status) {
     case "approval":
     case "input":
