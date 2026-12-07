@@ -424,7 +424,7 @@ import { useLocalStorage } from "~/hooks/useLocalStorage";
 import { useComposerHandleContext } from "../composerHandleContext";
 import { useForkFeature } from "../fork/forkFeatures";
 import { useCompactOnDemand } from "../fork/compactOnDemand";
-import { BotWatchBar, useBotWatch } from "../fork/BotWatchBar";
+import { BotRunHeader, BotRunLead, useBotWatch } from "../fork/BotRunView";
 import { clampFileAttachmentUploadBytes } from "@t3tools/client-runtime/state/attachments";
 import { appAtomRegistry } from "../rpc/atomRegistry";
 import { assetEnvironment } from "../state/assets";
@@ -2063,7 +2063,7 @@ export default function ChatView(props: ChatViewProps) {
   // Provider-native subagents cannot take messages; approvals and questions go to the top-level parent.
   const showProviderSubagentBar = isProviderSubagent;
   const botWatch = useBotWatch(routeThreadRef);
-  const composerMounted = !showProviderSubagentBar && botWatch === null;
+  const composerMounted = !showProviderSubagentBar && (botWatch?.awaitingAnswer ?? true);
   const providerSubagentModels = selectedProviderEntry?.models ?? EMPTY_PROVIDER_MODELS;
   // Providers can report dated model ids or aliases.
   const providerSubagentModelSlug = selectedProviderEntry
@@ -3827,7 +3827,7 @@ export default function ChatView(props: ChatViewProps) {
     />
   );
   const threadPanelHeaderControl = <ThreadPanelHeaderControl {...panelToggleControlProps} />;
-  const panelLayoutControls = (
+  const panelLayoutControls = botWatch ? null : (
     <WorkspaceTitlebarControls
       showMaximizeControl={!shouldUsePlanSidebarSheet}
       rightPanelOpen={rightPanelOpen}
@@ -3878,7 +3878,13 @@ export default function ChatView(props: ChatViewProps) {
         inert={rightPanelMaximized}
         onMouseUp={preventMiddleClickPasteOutsideEditable}
       >
-        {embedded ? null : (
+        {embedded ? null : botWatch ? (
+          <BotRunHeader
+            watch={botWatch}
+            canStop={canInterruptRunningThread}
+            onStop={onInterruptStable}
+          />
+        ) : (
           <header
             ref={threadPanelPopoverAnchorRef}
             data-chat-header
@@ -3975,6 +3981,7 @@ export default function ChatView(props: ChatViewProps) {
             >
               <WorkspaceMutationIdContext value={workspaceMutationId}>
                 <ThreadTimeline
+                  botRunLead={botWatch ? <BotRunLead watch={botWatch} /> : undefined}
                   pendingApprovals={pendingApprovals}
                   heldApprovalRequestIds={heldApprovalRequestIds}
                   respondingRequestIds={respondingRequestIds}
@@ -4149,7 +4156,7 @@ export default function ChatView(props: ChatViewProps) {
                     }
                   >
                     <ChildThreadApprovals threadRef={activeThreadRef} />
-                    <div className="relative">
+                    <div className={composerMounted || !botWatch ? "relative" : "hidden"}>
                       <ComposerSurface.Shell contextRow={showComposerContextStrip}>
                         <ComposerSurface.Host
                           inert={queuedRunEdit.isSaving}
@@ -4180,13 +4187,6 @@ export default function ChatView(props: ChatViewProps) {
                                 }
                               />
                             ) : null}
-                            {botWatch === null ? null : (
-                              <BotWatchBar
-                                watch={botWatch}
-                                canStop={canInterruptRunningThread}
-                                onStop={onInterruptStable}
-                              />
-                            )}
                             {!composerMounted ? null : (
                               <ChatComposer
                                 canOperateThread={canOperateThread}
@@ -4463,7 +4463,7 @@ export default function ChatView(props: ChatViewProps) {
               />
             ) : null}
 
-            {embedded ? null : (
+            {embedded || botWatch ? null : (
               <>
                 <BranchRestoreConfirmHost
                   threadKey={activeThreadKey}

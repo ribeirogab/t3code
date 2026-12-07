@@ -1,79 +1,31 @@
 import { useMessages } from "gt-react";
 import {
-  BotIcon,
+  CheckIcon,
   CircleAlertIcon,
   CircleDashedIcon,
-  ClockIcon,
   ShieldQuestionIcon,
   UnplugIcon,
   type LucideIcon,
 } from "lucide-react";
 
-import { Toggle, ToggleGroup } from "~/components/ui/toggle-group";
 import { useNowMinute } from "~/hooks/useNowMinute";
 import { cn } from "~/lib/utils";
 import { formatRelativeTime } from "~/timestampFormat";
 
-import {
-  ALL_BOT_FOLDERS,
-  NO_BOT_FOLDER,
-  type BotFolderFilter,
-  type BotState,
-} from "./botThreads.logic";
+import type { BotState, BotStateCounts } from "./botThreads.logic";
 
 export const BOT_STATE_VIEW: Record<
   BotState,
-  { label: string; Icon: LucideIcon; className: string; dotClassName: string }
+  { readonly label: string; readonly Icon: LucideIcon; readonly className: string }
 > = {
-  working: {
-    label: "Working",
-    Icon: CircleDashedIcon,
-    className: "text-info-foreground",
-    dotClassName: "bg-info",
-  },
-  attention: {
-    label: "Needs you",
-    Icon: ShieldQuestionIcon,
-    className: "text-warning-foreground",
-    dotClassName: "bg-warning",
-  },
-  failed: {
-    label: "Failed",
-    Icon: CircleAlertIcon,
-    className: "text-error-foreground",
-    dotClassName: "bg-error",
-  },
-  idle: {
-    label: "Idle",
-    Icon: ClockIcon,
-    className: "text-muted-foreground",
-    dotClassName: "bg-success",
-  },
-  connecting: {
-    label: "Connecting",
-    Icon: UnplugIcon,
-    className: "text-muted-foreground",
-    dotClassName: "bg-muted-foreground/40",
-  },
-  reconnecting: {
-    label: "Reconnecting",
-    Icon: UnplugIcon,
-    className: "text-muted-foreground",
-    dotClassName: "bg-muted-foreground/40",
-  },
-  offline: {
-    label: "Offline",
-    Icon: UnplugIcon,
-    className: "text-muted-foreground",
-    dotClassName: "bg-muted-foreground/40",
-  },
+  working: { label: "Working", Icon: CircleDashedIcon, className: "text-info-foreground" },
+  attention: { label: "Needs you", Icon: ShieldQuestionIcon, className: "text-warning-foreground" },
+  failed: { label: "Failed", Icon: CircleAlertIcon, className: "text-error-foreground" },
+  idle: { label: "Finished", Icon: CheckIcon, className: "text-muted-foreground" },
+  connecting: { label: "Connecting", Icon: UnplugIcon, className: "text-muted-foreground" },
+  reconnecting: { label: "Reconnecting", Icon: UnplugIcon, className: "text-muted-foreground" },
+  offline: { label: "Offline", Icon: UnplugIcon, className: "text-muted-foreground" },
 };
-
-export function folderFilterLabel(filter: BotFolderFilter): string {
-  if (filter === ALL_BOT_FOLDERS) return "All";
-  if (filter === NO_BOT_FOLDER) return "No folder";
-  return filter;
-}
 
 export function BotRelativeTime(props: { readonly at: string }) {
   const nowMinute = useNowMinute();
@@ -83,68 +35,35 @@ export function BotRelativeTime(props: { readonly at: string }) {
   return <>{parts.suffix === null ? "now" : parts.value}</>;
 }
 
-export function BotStateLabel(props: {
-  readonly state: BotState;
-  readonly since?: string | null;
-  readonly className?: string;
-}) {
+export function BotStateGlyph(props: { readonly state: BotState; readonly className?: string }) {
   const view = BOT_STATE_VIEW[props.state];
   return (
-    <span
-      className={cn(
-        "inline-flex shrink-0 items-center gap-1 font-medium tabular-nums",
-        view.className,
-        props.className,
-      )}
-    >
-      <view.Icon aria-hidden className="size-3.5 shrink-0" />
-      {view.label}
-      {props.since ? (
-        <>
-          {" · "}
-          <BotRelativeTime at={props.since} />
-        </>
-      ) : null}
-    </span>
+    <view.Icon
+      aria-label={view.label}
+      className={cn("size-3.5 shrink-0", view.className, props.className)}
+    />
   );
 }
 
-export function BotAvatar(props: { readonly className?: string }) {
-  return (
-    <span
-      aria-hidden
-      className={cn(
-        "flex size-8 shrink-0 items-center justify-center rounded-lg bg-info/10 text-info-foreground",
-        props.className,
-      )}
-    >
-      <BotIcon className="size-4" />
-    </span>
-  );
-}
+const COUNTED_STATES = ["attention", "working", "failed"] as const;
 
-export function BotFolderChips(props: {
-  readonly folders: readonly string[];
-  readonly filter: BotFolderFilter;
-  readonly onFilterChange: (filter: BotFolderFilter) => void;
+export function BotStateCountsLabel(props: {
+  readonly counts: BotStateCounts;
+  readonly total: number;
+  readonly className?: string;
 }) {
-  const options = [ALL_BOT_FOLDERS, ...props.folders, NO_BOT_FOLDER];
   return (
-    <ToggleGroup
-      variant="default"
-      aria-label="Bot folders"
-      className="flex-wrap"
-      value={[props.filter]}
-      onValueChange={(next) => {
-        const filter = next[0];
-        if (typeof filter === "string") props.onFilterChange(filter);
-      }}
-    >
-      {options.map((option) => (
-        <Toggle key={option} value={option} variant="pill" size="segmented">
-          {folderFilterLabel(option)}
-        </Toggle>
+    <span className={cn("flex shrink-0 items-center gap-2 tabular-nums", props.className)}>
+      {COUNTED_STATES.filter((state) => props.counts[state] > 0).map((state) => (
+        <span
+          key={state}
+          className={cn("flex items-center gap-0.5 text-2xs", BOT_STATE_VIEW[state].className)}
+        >
+          <BotStateGlyph state={state} className="size-3" />
+          {props.counts[state]}
+        </span>
       ))}
-    </ToggleGroup>
+      <span className="text-xs font-normal text-muted-foreground/70">{props.total}</span>
+    </span>
   );
 }
