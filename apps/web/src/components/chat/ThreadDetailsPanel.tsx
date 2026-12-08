@@ -28,6 +28,7 @@ import {
 } from "./ThreadDetailsUsage";
 import { ThreadDetailsTasks } from "./ThreadDetailsTasks";
 import type { TaskListPlan } from "../../session-logic";
+import { ForkThreadDetailsProviderUsage } from "../../fork/ThreadDetailsProviderUsage";
 import { ThreadDetailsItemsMenuItems } from "./ThreadDetailsItemsMenu";
 import {
   resolveThreadDetailsOrder,
@@ -348,6 +349,13 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
               {...props.usage}
               environmentId={props.environmentId}
               cwd={props.gitCwd}
+            />
+          ) : null,
+          providerUsage: visible.providerUsage ? (
+            <ForkThreadDetailsProviderUsage
+              environmentId={props.environmentId}
+              cwd={props.gitCwd}
+              sources={props.usage.sources}
             />
           ) : null,
           context:

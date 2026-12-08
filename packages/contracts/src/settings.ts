@@ -27,6 +27,7 @@ import {
   TrimmedString,
 } from "./baseSchemas.ts";
 import { canonicalJsonDigest } from "./canonicalDigest.ts";
+import { ForkServerSettingsFields, ForkServerSettingsPatchFields } from "./fork/serverSettings.ts";
 import { UsageLimitSourceId } from "./usageLimitSourceId.ts";
 import { UsageModelFilter } from "./usage.ts";
 import { SecretProviderId, SecretProviderSlug } from "./secretReference.ts";
@@ -1826,6 +1827,7 @@ export const ServerSettings = Schema.Struct({
   ),
   /** Skill names hidden from every agent on this environment. */
   disabledSkills: DisabledSkills.pipe(Schema.withDecodingDefault(Effect.succeed([]))),
+  ...ForkServerSettingsFields,
 });
 export type ServerSettings = typeof ServerSettings.Type;
 
@@ -2557,6 +2559,7 @@ export const ServerSettingsPatch = Schema.Struct({
     Schema.Struct({ projectId: ProjectId, name: McpServerName, server: McpServerProjectOverride }),
   ),
   disabledSkills: Schema.optionalKey(DisabledSkills),
+  ...ForkServerSettingsPatchFields,
 });
 export type ServerSettingsPatch = typeof ServerSettingsPatch.Type;
 
