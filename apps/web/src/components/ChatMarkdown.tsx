@@ -2240,6 +2240,7 @@ const CHAT_MARKDOWN_COMPONENTS = {
       isStreaming,
       onRunShellCommand,
       previewMarkdownFences,
+      threadRef,
     } = use(ChatMarkdownRendererContext);
     const text = use(ChatMarkdownTextContext);
     const codeBlock = extractCodeBlock(children);
@@ -2312,6 +2313,7 @@ const CHAT_MARKDOWN_COMPONENTS = {
             : undefined
         }
         isStreaming={isStreaming}
+        threadRef={threadRef}
       >
         {highlightedCode}
       </MarkdownCodeBlock>
