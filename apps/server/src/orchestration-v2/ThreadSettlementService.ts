@@ -35,6 +35,7 @@ import * as ProjectSetupScriptRunner from "../project/ProjectSetupScriptRunner.t
 import * as RepositoryIdentityResolver from "../project/RepositoryIdentityResolver.ts";
 import * as PullRequestService from "../pullRequest/PullRequestService.ts";
 import * as ServerSettings from "../serverSettings.ts";
+import * as ParkedThreads from "../fork/parkedThreads.ts";
 import { forkParked } from "../serverActivation.ts";
 import * as TerminalManager from "../terminal/Manager.ts";
 import * as GitVcsDriver from "../vcs/GitVcsDriver.ts";
@@ -307,6 +308,7 @@ function autoSettlementConfigured(settings: import("@t3tools/contracts").ServerS
 
 function autoSettlementSettingsKey(settings: import("@t3tools/contracts").ServerSettings): string {
   return JSON.stringify([
+    ParkedThreads.settlementKey(settings),
     settings.sidebarAutoSettleOnMerge,
     settings.sidebarAutoSettleAfterDays,
     settings.sidebarAutoSettleKeepPullRequests,
@@ -372,6 +374,8 @@ export const make = Effect.gen(function* () {
     // A thread that is not a candidate now (still running) must not keep a merged PR's quiet entry.
     if (mergedPullRequest !== null) yield* pauseQuietReads();
     const settings = yield* settingsService.getSettings;
+    const parkedDeps = { projections, orchestrator, random, isIdle: isAutoSettlementCandidate };
+    yield* ParkedThreads.settle(parkedDeps, settings, threadId);
     const automaticSettlementEnabled = autoSettlementConfigured(settings);
     const threads = yield* projections.getSettlementCandidates(threadId);
     if (threads.length === 0) return;
@@ -382,7 +386,7 @@ export const make = Effect.gen(function* () {
       if (nowMs - readAtMs >= QUIET_SYNC_INTERVAL_MS) quietOpenReadAt.delete(key);
     }
     // Merge events resweep all candidates because unlinked threads settle through branch lookup.
-    const candidates = threads.filter(
+    const candidates = ParkedThreads.withoutParked(settings, threads).filter(
       (thread) =>
         (automaticSettlementEnabled || isDelegatedAppThread(thread)) &&
         isAutoSettlementCandidate(thread, nowMs),
