@@ -283,6 +283,7 @@ interface MessagesTimelineProps {
   /** Which request is waiting, so a second one of the same kind is announced too. */
   awaitingRequestId?: string | null;
   footer?: ReactNode;
+  leading?: ReactNode;
   /** A transient line in the timeline's existing end padding. */
   footerStatus?: ReactNode;
 
@@ -409,6 +410,7 @@ const ConversationTimeline = memo(function ConversationTimeline({
   providerStarting = null,
   worktreeSetup = null,
   footer = null,
+  leading = null,
   footerStatus = null,
   onCancelWorktreeSetup,
   retryableWorkspacePreparationRunIds = EMPTY_RUN_IDS,
@@ -828,7 +830,8 @@ const ConversationTimeline = memo(function ConversationTimeline({
     !isWorking &&
     parentThreadLink === null &&
     historyControls === undefined &&
-    footer === null;
+    footer === null &&
+    leading === null;
   const [listOpening, setListOpening] = useState<TimelineListOpening>(() =>
     nextListOpening({ mounted: false }, !showsEmptyState, listIdentityKey),
   );
@@ -1450,6 +1453,7 @@ const ConversationTimeline = memo(function ConversationTimeline({
   const listHeader = (
     <>
       {parentThreadLink === null ? listHeaderLeadingContent : null}
+      {leading}
       {historyControls ? <TimelineHistoryControl {...historyControls} /> : null}
       {parentThreadLink !== null ? listHeaderLeadingContent : null}
     </>

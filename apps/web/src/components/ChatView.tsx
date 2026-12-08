@@ -423,6 +423,9 @@ import {
 } from "./ChatView.logic";
 import { useLocalStorage } from "~/hooks/useLocalStorage";
 import { useComposerHandleContext } from "../composerHandleContext";
+import { useForkFeature } from "../fork/forkFeatures";
+import { useCompactOnDemand } from "../fork/compactOnDemand";
+import { BotRunHeader, BotRunLead, useBotWatch } from "../fork/BotRunView";
 import { clampFileAttachmentUploadBytes } from "@t3tools/client-runtime/state/attachments";
 import { appAtomRegistry } from "../rpc/atomRegistry";
 import { assetEnvironment } from "../state/assets";
@@ -2083,7 +2086,8 @@ export default function ChatView(props: ChatViewProps) {
     turnDiffSummaries.some((summary) => summary.repositories !== undefined);
   // Provider-native subagents cannot take messages; approvals and questions go to the top-level parent.
   const showProviderSubagentBar = isProviderSubagent;
-  const composerMounted = !showProviderSubagentBar;
+  const botWatch = useBotWatch(routeThreadRef);
+  const composerMounted = !showProviderSubagentBar && (botWatch?.awaitingAnswer ?? true);
   const providerSubagentModels = selectedProviderEntry?.models ?? EMPTY_PROVIDER_MODELS;
   // Providers can report dated model ids or aliases.
   const providerSubagentModelSlug = selectedProviderEntry
@@ -2296,6 +2300,7 @@ export default function ChatView(props: ChatViewProps) {
   const threadPanelInlineOpen = useRightPanelStore((state) =>
     selectThreadPanelOpen(state.threadPanelVisibilityByThreadKey, detailsCardThread, "inline"),
   );
+  const centerChatBesideDetails = useForkFeature("centerChatBesideDetails");
   // Selects only the mode, so canvas resizes rerender the chat view only when the
   // card switches presentation.
   const threadPanelPresentation = useStore(
@@ -2307,6 +2312,7 @@ export default function ChatView(props: ChatViewProps) {
         threadRef: detailsCardThread,
         preview: canvasPreview,
         detailsCardInlineOpen: threadPanelInlineOpen,
+        centerBesideDetailsCard: centerChatBesideDetails,
       }).detailsCardMode,
   );
   const threadPanelOpen = useRightPanelStore((state) =>
@@ -2870,7 +2876,7 @@ export default function ChatView(props: ChatViewProps) {
   const compactDisabled = compactThreadUnavailable || isWorking || missingWorkspace !== null;
   // The context window is the current conversation's, so neither a handoff destination nor
   // the fresh session armed by /clear inherits it.
-  const resumeCompactionTokens =
+  const idleCompactionTokens =
     activeContextWindow &&
     pendingHandoff === null &&
     !freshSessionPending &&
@@ -2895,8 +2901,8 @@ export default function ChatView(props: ChatViewProps) {
   const [fullHistoryThreadKeys, setFullHistoryThreadKeys] = useState<ReadonlySet<string>>(
     () => new Set(),
   );
-  const keepFullHistory = fullHistoryThreadKeys.has(routeThreadKey);
-  const setKeepFullHistory = (threadKey: string, keep: boolean) => {
+  const keepIdleHistory = fullHistoryThreadKeys.has(routeThreadKey);
+  const setIdleKeepFullHistory = (threadKey: string, keep: boolean) => {
     setFullHistoryThreadKeys((current) => {
       if (current.has(threadKey) === keep) return current;
       const next = new Set(current);
@@ -2905,6 +2911,25 @@ export default function ChatView(props: ChatViewProps) {
       return next;
     });
   };
+  const {
+    resumeCompactionTokens,
+    keepFullHistory,
+    setKeepFullHistory,
+    toggleKeepFullHistory: toggleCompactKeepFullHistory,
+  } = useCompactOnDemand({
+    threadKey: routeThreadKey,
+    idleTokens: idleCompactionTokens,
+    keepIdleHistory,
+    setIdleKeepFullHistory,
+    contextTokens: activeContextWindow?.usedTokens,
+    driver: selectedProvider,
+    blocked:
+      pendingHandoff !== null ||
+      freshSessionPending ||
+      compactDisabled ||
+      hasHeldQueuedRuns ||
+      multipleModelSelections !== null,
+  });
   // While a question, approval or queued edit owns the composer, its text belongs to that, not the next send.
   const freshSessionCommandAvailable =
     freshSessionAvailable &&
@@ -2919,7 +2944,7 @@ export default function ChatView(props: ChatViewProps) {
   });
   const toggleKeepFullHistory = () => {
     cancelHeldComposerSend(composerDraftTargetKey);
-    setKeepFullHistory(routeThreadKey, !keepFullHistory);
+    toggleCompactKeepFullHistory();
   };
   const toggleKeepFullHistoryStable = useStableCallback(toggleKeepFullHistory);
   const armFreshSessionStable = useStableCallback(() => armFreshSession(routeThreadKey));
@@ -3838,7 +3863,7 @@ export default function ChatView(props: ChatViewProps) {
     />
   );
   const threadPanelHeaderControl = <ThreadPanelHeaderControl {...panelToggleControlProps} />;
-  const panelLayoutControls = (
+  const panelLayoutControls = botWatch ? null : (
     <WorkspaceTitlebarControls
       showMaximizeControl={!shouldUsePlanSidebarSheet}
       rightPanelOpen={rightPanelOpen}
@@ -3889,7 +3914,13 @@ export default function ChatView(props: ChatViewProps) {
         inert={rightPanelMaximized}
         onMouseUp={preventMiddleClickPasteOutsideEditable}
       >
-        {embedded ? null : (
+        {embedded ? null : botWatch ? (
+          <BotRunHeader
+            watch={botWatch}
+            canStop={canInterruptRunningThread}
+            onStop={onInterruptStable}
+          />
+        ) : (
           <header
             ref={threadPanelPopoverAnchorRef}
             data-chat-header
@@ -3986,6 +4017,7 @@ export default function ChatView(props: ChatViewProps) {
             >
               <WorkspaceMutationIdContext value={workspaceMutationId}>
                 <ThreadTimeline
+                  botRunLead={botWatch ? <BotRunLead watch={botWatch} /> : undefined}
                   pendingApprovals={pendingApprovals}
                   heldApprovalRequestIds={heldApprovalRequestIds}
                   respondingRequestIds={respondingRequestIds}
@@ -4162,7 +4194,7 @@ export default function ChatView(props: ChatViewProps) {
                     }
                   >
                     <ChildThreadApprovals threadRef={activeThreadRef} />
-                    <div className="relative">
+                    <div className={composerMounted || !botWatch ? "relative" : "hidden"}>
                       <ComposerSurface.Shell contextRow={showComposerContextStrip}>
                         <ComposerSurface.Host
                           inert={queuedRunEdit.isSaving}
@@ -4469,7 +4501,7 @@ export default function ChatView(props: ChatViewProps) {
               />
             ) : null}
 
-            {embedded ? null : (
+            {embedded || botWatch ? null : (
               <>
                 <BranchRestoreConfirmHost
                   threadKey={activeThreadKey}

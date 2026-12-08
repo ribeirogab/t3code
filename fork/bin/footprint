@@ -1,0 +1,88 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+usage() {
+  echo "Usage: fork/bin/footprint [--before <ref>] [--base <upstream commit>] [ref]" >&2
+  exit 2
+}
+
+before=""
+base=""
+ref="HEAD"
+while (($#)); do
+  case "$1" in
+    --before) before="${2:?}"; shift 2 ;;
+    --base) base="${2:?}"; shift 2 ;;
+    -h | --help) usage ;;
+    -*) usage ;;
+    *) ref="$1"; shift ;;
+  esac
+done
+
+churn_days=30
+
+not_upstream=(
+  ':(exclude)FORK.md'
+  ':(exclude).github/workflows/fork-nightly.yml'
+  ':(exclude).github/workflows/fork-ci.yml'
+  ':(exclude)fork/'
+  ':(exclude)apps/web/src/fork/'
+  ':(exclude)apps/web/src/routes/_chat.settings.fork.tsx'
+  ':(exclude)apps/web/src/routes/_chat.bots.tsx'
+  ':(exclude)apps/server/src/fork/'
+  ':(exclude)packages/contracts/src/fork/'
+  ':(exclude)packages/provider-core/src/fork/'
+  ':(exclude)apps/web/src/routeTree.gen.ts'
+)
+
+script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+if [[ -z "$base" ]]; then
+  if git rev-parse --verify --quiet origin/custom > /dev/null; then
+    base="$("$script_dir/upstream-base" origin/custom)"
+  else
+    base="$("$script_dir/upstream-base" "$ref")"
+  fi
+fi
+
+fork_lines() {
+  git diff --no-renames --numstat "$base" "$1" -- . "${not_upstream[@]}" \
+    | awk '$1 != "-" { print $1 + $2 "\t" $3 }'
+}
+
+after_lines="$(fork_lines "$ref")"
+before_lines=""
+if [[ -n "$before" ]]; then
+  before_lines="$(fork_lines "$before")"
+fi
+
+since="$(($(git log -1 --format=%ct "$base") - churn_days * 86400))"
+
+files="$(printf '%s\n%s\n' "$after_lines" "$before_lines" | cut -f2 | sed '/^$/d' | sort -u)"
+
+rows="$(
+  while IFS= read -r file; do
+    [[ -z "$file" ]] && continue
+    after="$(awk -F'\t' -v f="$file" '$2 == f { print $1 }' <<< "$after_lines")"
+    previous="$(awk -F'\t' -v f="$file" '$2 == f { print $1 }' <<< "$before_lines")"
+    churn="$(git rev-list --count --max-age="$since" "$base" -- "$file")"
+    printf '%s\t%s\t%s\t%s\n' "${previous:-0}" "${after:-0}" "$churn" "$file"
+  done <<< "$files" | sort -t$'\t' -k2,2nr -k1,1nr | awk -F'\t' '{ print $2 * $3 "\t" $0 }' | sort -t$'\t' -k1,1nr -k3,3nr | cut -f2-
+)"
+
+total() {
+  awk -F'\t' -v column="$1" '{ sum += $column; if ($column > 0) files++ } END { printf "%d lines in %d files", sum, files }' <<< "$rows"
+}
+
+echo "Fork lines in upstream files, from \`$(git rev-parse --short "$base")\`. Upstream commits count the ${churn_days} days before that commit."
+echo
+if [[ -n "$before" ]]; then
+  echo "| File | Before | After | Upstream commits |"
+  echo "| --- | ---: | ---: | ---: |"
+  awk -F'\t' '{ printf "| `%s` | %d | %d | %d |\n", $4, $1, $2, $3 }' <<< "$rows"
+  echo "| **Total** | $(total 1) | $(total 2) | |"
+else
+  echo "| File | Lines | Upstream commits |"
+  echo "| --- | ---: | ---: |"
+  awk -F'\t' '{ printf "| `%s` | %d | %d |\n", $4, $2, $3 }' <<< "$rows"
+  echo "| **Total** | $(total 2) | |"
+fi

@@ -18,6 +18,7 @@ import * as Path from "effect/Path";
 import * as Semaphore from "effect/Semaphore";
 
 import * as ServerConfig from "../config.ts";
+import { makeAgentsCanSwap } from "../fork/agentSwapCap.ts";
 import * as ProcessRunner from "../processRunner.ts";
 import * as ProviderProcesses from "./providerProcesses.ts";
 
@@ -223,10 +224,25 @@ export const make = Effect.gen(function* () {
       // VMs and containers can resize RAM live, so each launch re-checks the total
       // the limits came from. A failed update is retried by the next launch.
       // An unreadable meminfo keeps the throttle, as before swap was checked.
-      const readHasSwap = fileSystem.readFileString("/proc/meminfo").pipe(
-        Effect.map((text) => /^SwapTotal:\s*0 kB$/m.exec(text) === null),
-        Effect.orElseSucceed(() => true),
-      );
+      const readHasSwap = makeAgentsCanSwap({
+        hostHasSwap: fileSystem.readFileString("/proc/meminfo").pipe(
+          Effect.map((text) => /^SwapTotal:\s*0 kB$/m.exec(text) === null),
+          Effect.orElseSucceed(() => true),
+        ),
+        agentSliceControlGroup: run(systemctl, [
+          "--user",
+          "show",
+          AGENT_SLICE,
+          "--property=ControlGroup",
+        ]).pipe(
+          Effect.map((shown) =>
+            shown._tag === "Some"
+              ? (parseKeyValues(shown.value.stdout).get("ControlGroup") ?? "")
+              : "",
+          ),
+        ),
+        readCgroupFile,
+      });
       let appliedTotal: number | undefined;
       let appliedHasSwap: boolean | undefined;
       const memoryLimitsLock = yield* Semaphore.make(1);
