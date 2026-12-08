@@ -3,8 +3,10 @@ import type { SnoozePreset } from "@t3tools/client-runtime/state/thread-settled"
 import { msg } from "gt-react";
 
 import { m, type MessageResolver } from "../i18n/messages";
+import { parkedThreadMenuItems, type ParkedThreadMenuId } from "../fork/parkedThreads.logic";
 
 export type ThreadActionMenuId =
+  | ParkedThreadMenuId
   | "find"
   | "new-thread-on-branch"
   | "filter-by-project"
@@ -139,6 +141,7 @@ export interface ThreadActionMenuState {
   readonly canMoveWorkspace?: boolean;
   /** A No project thread with its own folder, on a server that can promote it. */
   readonly canTurnIntoProject?: boolean;
+  readonly parked?: boolean | null;
 }
 
 /** Local navigation, read markers, and copying remain available to read-only clients. */
@@ -285,6 +288,7 @@ export function buildThreadActionMenuItems(
     ...(state.grouped !== undefined
       ? buildGroupMenuItems({ grouped: state.grouped, groups: state.groups ?? [] }, resolve)
       : []),
+    ...parkedThreadMenuItems(state.parked),
     {
       id: "rename",
       label: resolve(msg("Rename thread")),

@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+git log --first-parent --format='%H %s' "${1:-HEAD}" | awk '!found && $2 != "fork:" { print $1; found = 1 }'

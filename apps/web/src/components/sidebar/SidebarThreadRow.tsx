@@ -163,6 +163,7 @@ import { useThreadHasUnsentDraft } from "../../composerDraftStore";
 import { ThreadDetailsIssueRows } from "../chat/ThreadDetailsIssueRows";
 import { IssueGlyph, issueStatePresentation } from "../issue/issuePresentation";
 import { useThreadIntentPrefetch } from "./useThreadIntentPrefetch";
+import { ParkThreadHoverButton, type ParkedThreadMenuId } from "~/fork/ParkThreadHoverButton";
 
 // The fields thread rows show. Provider status pushes refresh `checkedAt`,
 // status and auth on every provider; leaving those out keeps each
@@ -693,6 +694,7 @@ type SidebarThreadRowProps = {
   variantAction: SidebarSweepAction;
   settlementSupported: boolean;
   snoozeSupported: boolean;
+  parkAction?: ParkedThreadMenuId | null;
   pinningSupported: boolean;
   multiplePullRequestsSupported: boolean;
   isPinned: boolean;
@@ -1159,6 +1161,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
   }
   const showSnoozeButton =
     canTriageThread && props.snoozeSupported && canSnooze(thread, { now: snoozeGateNow });
+  const parkAction = canTriageThread ? (props.parkAction ?? null) : null;
   // Closing here, not just masking, keeps the menu from reopening when the button returns.
   if (snoozeMenuOpenRaw && !showSnoozeButton) setSnoozeMenuOpen(false);
   const snoozeMenuOpen = snoozeMenuOpenRaw && showSnoozeButton;
@@ -1985,6 +1988,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
                     </span>
                   )}
                 </span>
+                <ParkThreadHoverButton action={parkAction} row={props} slim={{ isWoke }} />
                 {variantAction === "unsnooze" ? (
                   !props.snoozeSupported ? null : (
                     <button
@@ -2182,7 +2186,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
                     <RelativeTimeLabel timestamp={resolveThreadActivityTimestamp(thread)} />
                   ) : null}
                 </span>
-                {props.settlementSupported || showSnoozeButton || hasUnsentDraft ? (
+                {props.settlementSupported || showSnoozeButton || hasUnsentDraft || parkAction ? (
                   <span
                     className={cn(
                       // Mouse clicks leave Settle focused; focus-within would pin controls over
@@ -2219,6 +2223,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
                         environmentId={thread.environmentId}
                       />
                     ) : null}
+                    <ParkThreadHoverButton action={parkAction} row={props} />
                     {props.settlementSupported ? (
                       <SharedTooltipTrigger
                         side="right"

@@ -1,0 +1,125 @@
+import { useAtomValue } from "@effect/atom-react";
+import { isForkFeatureOn } from "@t3tools/contracts";
+import { Atom } from "effect/reactivity";
+
+import { appAtomRegistry } from "~/rpc/atomRegistry";
+import { primaryServerSettingsAtom } from "~/state/server";
+
+export const FORK_FEATURE_SECTIONS = ["Sidebar", "Thread details", "Chat", "Agents"] as const;
+
+export const FORK_MASTER_SEARCH_ID = "fork-features";
+
+export const FORK_FEATURES = [
+  {
+    key: "hideArchivedAgents",
+    section: "Thread details",
+    searchId: "fork-hide-archived-agents",
+    title: "Hide archived agents",
+    description: "Leave archived threads out of Previous agents.",
+    searchTerms: ["fork previous agents subagents archived thread details"],
+  },
+  {
+    key: "providerUsage",
+    section: "Thread details",
+    searchId: "fork-provider-usage",
+    title: "Provider usage",
+    description: "Add a Provider usage item with the weekly pace of each provider.",
+    searchTerms: ["fork provider usage weekly pace deficit reserve accounts thread details"],
+  },
+  {
+    key: "centerChatBesideDetails",
+    section: "Chat",
+    searchId: "fork-center-chat-beside-details",
+    title: "Center chat beside thread details",
+    description: "Center the chat in the free space left of the open Thread details card.",
+    searchTerms: ["fork center chat thread details card free space lane layout middle"],
+  },
+  {
+    key: "useAsGoal",
+    section: "Chat",
+    searchId: "fork-use-as-goal",
+    title: "Use as goal",
+    description:
+      "Add Use as goal to code blocks, and show Compact in the composer on demand. Use as goal turns Compact on. Claude and Codex only.",
+    searchTerms: ["fork use as goal code block composer compact before send"],
+  },
+  {
+    key: "parkedThreads",
+    section: "Sidebar",
+    searchId: "fork-parked-threads",
+    title: "Parked threads",
+    description: "Park a thread to keep it settled, in the Parked shelf.",
+    searchTerms: ["fork parked park unpark shelf hide keep long lived threads sidebar settled"],
+  },
+  {
+    key: "botThreads",
+    section: "Sidebar",
+    searchId: "fork-bot-threads",
+    title: "Bot threads",
+    description:
+      "Keep threads of bots environments out of the list, and watch them from the Bots page.",
+    searchTerms: ["fork bots bot threads environment watch read only footer robot folders"],
+  },
+  {
+    key: "sidebarFooterFork",
+    section: "Sidebar",
+    searchId: "fork-sidebar-footer-fork",
+    title: "Fork in sidebar footer",
+    description: "Add a Fork button next to Settings in the sidebar footer.",
+    searchTerms: ["fork sidebar footer button icon settings shortcut"],
+  },
+  {
+    key: "agentLanguage",
+    section: "Agents",
+    searchId: "fork-agent-language-toggle",
+    title: "Agent language",
+    description: "Tell agents the answer language below.",
+    searchTerms: ["fork agent language reply answer portuguese english instructions"],
+  },
+  {
+    key: "agentSwapCap",
+    section: "Agents",
+    searchId: "fork-agent-swap-cap-toggle",
+    title: "Agent swap cap",
+    description: "Drop the agent memory throttle when a parent cgroup caps swap.",
+    searchTerms: ["fork agent memory swap cap throttle cgroup memoryhigh oom stall"],
+  },
+] as const satisfies ReadonlyArray<{
+  readonly key: string;
+  readonly section: (typeof FORK_FEATURE_SECTIONS)[number];
+  readonly searchId: string;
+  readonly title: string;
+  readonly description: string;
+  readonly searchTerms: ReadonlyArray<string>;
+}>;
+
+export type ForkFeature = (typeof FORK_FEATURES)[number]["key"];
+
+export const FORK_SETTINGS_SEARCH_ITEMS = [
+  {
+    id: FORK_MASTER_SEARCH_ID,
+    title: "Fork features",
+    to: "/settings/fork" as const,
+    searchTerms: ["fork features all upstream master off"],
+  },
+  ...FORK_FEATURES.map((feature) => ({
+    id: feature.searchId,
+    title: feature.title,
+    to: "/settings/fork" as const,
+    searchTerms: feature.searchTerms,
+  })),
+];
+
+const forkFeatureAtom = Atom.family((feature: ForkFeature) =>
+  Atom.make((get) => isForkFeatureOn(get(primaryServerSettingsAtom).forkFeatures, feature)).pipe(
+    Atom.withLabel(`fork-feature:${feature}`),
+  ),
+);
+
+export function useForkFeature(feature: ForkFeature): boolean {
+  return useAtomValue(forkFeatureAtom(feature));
+}
+
+export function isForkFeatureEnabled(feature: ForkFeature): boolean {
+  return appAtomRegistry.get(forkFeatureAtom(feature));
+}

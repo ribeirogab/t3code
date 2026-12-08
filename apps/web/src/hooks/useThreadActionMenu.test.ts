@@ -42,6 +42,10 @@ vi.mock("../components/ThreadGroupDialog", () => ({
   ungrouped: vi.fn(),
   useSetThreadGroups: () => vi.fn(),
 }));
+vi.mock("../fork/parkedThreadActions", () => ({
+  readThreadParked: () => false,
+  setThreadParked: async () => recordEffect("park"),
+}));
 vi.mock("react", () => ({
   useCallback: (callback: unknown) => callback,
   useMemo: (factory: () => unknown) => factory(),
