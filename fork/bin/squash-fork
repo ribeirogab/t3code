@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+squashed_subject="fork: fork changes"
+
+base="$("$script_dir/upstream-base" HEAD)"
+if (($(git rev-list --count "${base}..HEAD") < 2)); then
+  exit 0
+fi
+
+subjects="$(git log --reverse --format='- %s' "${base}..HEAD" | grep -vxF -- "- ${squashed_subject}" || true)"
+git reset --quiet --soft "$base"
+git commit --quiet --no-verify --message "$squashed_subject" ${subjects:+--message "$subjects"}

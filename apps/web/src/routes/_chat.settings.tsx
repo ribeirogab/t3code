@@ -200,7 +200,7 @@ function SettingsRouteLayout() {
   const pathname = useRenderedSettingsPathname();
   return (
     <SettingsScopeProvider
-      search={rawSearch}
+      search={pathname === "/settings/fork" ? {} : rawSearch}
       singleEnvironment={
         pathname === "/settings/providers" ||
         pathname === "/settings/secrets" ||
