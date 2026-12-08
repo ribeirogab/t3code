@@ -3,8 +3,10 @@ import type { SnoozePreset } from "@t3tools/client-runtime/state/thread-settled"
 import { mSource, msg } from "gt-react";
 
 import type { MessageResolver } from "../i18n/messages";
+import { parkedThreadMenuItems, type ParkedThreadMenuId } from "../fork/parkedThreads.logic";
 
 export type ThreadActionMenuId =
+  | ParkedThreadMenuId
   | "find"
   | "popout"
   | "new-thread-on-branch"
@@ -142,6 +144,7 @@ export interface ThreadActionMenuState {
   readonly canTurnIntoProject?: boolean;
   /** Only for the open thread's menu: elsewhere these shortcuts would act on another thread. */
   readonly shortcutLabel?: (command: KeybindingCommand) => string | null;
+  readonly parked?: boolean | null;
 }
 
 /**
@@ -412,6 +415,7 @@ export function buildSidebarThreadMenuItems(
               },
         ]
       : []),
+    ...parkedThreadMenuItems(state.parked),
     ...(state.hasCompletedRun && !state.isRunning
       ? [{ id: "mark-unread" as const, label: resolve(msg("Mark unread")) }]
       : []),
@@ -603,6 +607,7 @@ export function buildThreadActionMenuItems(
     ...(state.grouped !== undefined
       ? buildGroupMenuItems({ grouped: state.grouped, groups: state.groups ?? [] }, resolve)
       : []),
+    ...parkedThreadMenuItems(state.parked),
     {
       id: "rename",
       label: resolve(msg("Rename thread")),
