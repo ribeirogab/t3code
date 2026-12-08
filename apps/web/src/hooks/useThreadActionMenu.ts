@@ -65,6 +65,7 @@ import { useCopyToClipboard } from "./useCopyToClipboard";
 import { useNewThreadHandler } from "./useHandleNewThread";
 import { useClientSettings } from "./useSettings";
 import { canTurnThreadIntoProject, useThreadActions } from "./useThreadActions";
+import { readThreadParked, runParkedThreadMenuAction } from "../fork/parkedThreadMenu";
 
 function failureToast(title: string, error: unknown, m: M) {
   toastManager.add(
@@ -173,6 +174,7 @@ export function useThreadActionMenu(input: {
         canContinueElsewhere:
           threadCanStartHandoff(thread.handoff) && readCanMoveThreads(threadRef.environmentId),
         canTurnIntoProject: canTurnThreadIntoProject(threadRef),
+        parked: readThreadParked(threadRef, thread),
         ...(shortcutLabel ? { shortcutLabel } : {}),
       },
       m,
@@ -193,6 +195,7 @@ export function useThreadActionMenu(input: {
         );
         return;
       }
+      if (await runParkedThreadMenuAction(threadRef, action)) return;
       if (action.startsWith("snooze:")) {
         const preset =
           action === "snooze:custom"

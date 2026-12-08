@@ -23,6 +23,7 @@ import {
   useProjects,
   useVisibleThreadShells,
 } from "../state/entities";
+import { useWithoutBotItems } from "../fork/botThreads";
 import {
   useConnectedEnvironmentIds,
   useEnvironments,
@@ -45,7 +46,7 @@ function ChatIndexRouteView() {
 }
 
 function IndexDraftLanding() {
-  const projects = useProjects();
+  const projects = useWithoutBotItems(useProjects());
   const threads = useVisibleThreadShells();
   const bootstrapped = useAllEnvironmentShellsBootstrapped();
   const primary = usePrimaryEnvironment();

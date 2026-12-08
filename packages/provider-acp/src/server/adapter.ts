@@ -10,6 +10,7 @@ import type {
   ThreadId,
 } from "@t3tools/contracts/baseSchemas";
 import type { ChatAttachment } from "@t3tools/contracts/chatAttachment";
+import { forkAgentLanguage } from "@t3tools/contracts/fork/forkFeatures";
 import type { ModelSelection } from "@t3tools/contracts/modelSelection";
 import {
   type OrchestrationV2ConversationMessage,
@@ -1343,7 +1344,7 @@ const instructionDigest = (text: string) =>
 // Few states exist, so each block is built and hashed once per process instead of on every send.
 const instructionStateDigests = new Map<string, string>();
 const instructionStateDigest = (state: T3AcpInstructionState) => {
-  const key = JSON.stringify(state);
+  const key = JSON.stringify([state, forkAgentLanguage()]);
   let digest = instructionStateDigests.get(key);
   if (digest === undefined) {
     digest = instructionDigest(t3AcpInstructions(state));

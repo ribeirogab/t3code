@@ -28,6 +28,7 @@ const isShelfHeader = (item: SidebarListItem | undefined) =>
   item?.kind === "marker" &&
   (item.marker === "working-header" ||
     item.marker === "snoozed-header" ||
+    item.marker === "parked-header" ||
     item.marker === "settled-header");
 
 const endsSection = (item: SidebarListItem) =>
@@ -213,6 +214,7 @@ export function createSidebarSortingStrategy(input: {
       active: [],
       working: [],
       snoozed: [],
+      parked: [],
       settled: [],
     };
     let cardHeight = input.cardHeight;
@@ -307,6 +309,10 @@ export function createSidebarSortingStrategy(input: {
     ) {
       marker("snoozed-header");
       projected.push(...groups.snoozed);
+    }
+    if (items.some((item) => item.kind === "marker" && item.marker === "parked-header")) {
+      marker("parked-header");
+      projected.push(...groups.parked);
     }
     marker("settled-header");
     section("settled");
