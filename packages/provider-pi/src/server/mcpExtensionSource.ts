@@ -2,6 +2,7 @@
 import * as NodeFS from "node:fs";
 import {
   T3_CODE_BROWSER_TOOL_INSTRUCTIONS,
+  forkOrchestrationInstructions,
   T3_CODE_ORCHESTRATION_INSTRUCTIONS,
   t3CodeOrchestrationSections,
 } from "@t3tools/provider-core/server/orchestrationInstructions";
@@ -132,3 +133,9 @@ export const PI_T3_MCP_EXTENSION_SOURCE = extension.replace(
   'import { piMcpConfig } from "./mcpExtensionSource.ts";',
   () => `const piMcpConfig = ${JSON.stringify(piMcpConfig)};`,
 );
+
+export const piT3McpExtensionSource = (): string =>
+  PI_T3_MCP_EXTENSION_SOURCE.replace(
+    JSON.stringify(T3_CODE_ORCHESTRATION_INSTRUCTIONS.trim()),
+    () => JSON.stringify(forkOrchestrationInstructions().trim()),
+  );
