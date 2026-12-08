@@ -2,8 +2,10 @@ import {
   ArrowLeftIcon,
   ArrowRightIcon,
   ChartNoAxesColumnIcon,
-  SettingsIcon,
+  BotIcon,
   GiftIcon,
+  GitForkIcon,
+  SettingsIcon,
 } from "lucide-react";
 import type { ReactNode } from "react";
 import { T, useGT } from "gt-react";
@@ -51,8 +53,11 @@ import { SidebarHostPressureWarning } from "./SidebarHostPressureWarning";
 import { SidebarProviderUpdatePill } from "./SidebarProviderUpdatePill";
 import { SidebarUpdateArchitectureWarning, SidebarUpdatePill } from "./SidebarUpdatePill";
 import { PullRequestGlyph } from "~/components/pullRequest/pullRequestIcons";
+import { useSidebarFooterItems } from "~/fork/sidebarFooterItems";
 import { observeResize } from "~/lib/observeResize";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
+import { FORK_COPY } from "~/fork/forkCopy";
+import { useBotsPage } from "~/fork/botThreads";
 
 export const SidebarChromeHeader = memo(function SidebarChromeHeader({
   isElectron,
@@ -256,6 +261,8 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
   const pullRequestsSupported = usePullRequestsSupported();
   const issuesSupported = useIssuesSupported();
   const [hiddenEntries] = useHiddenNavigationEntries();
+  const footerItems = useSidebarFooterItems();
+  const { onBotsPage } = useBotsPage();
   const closeMobileSidebar = () => {
     if (isMobile) {
       setOpenMobile(false);
@@ -275,6 +282,10 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
   const handleSettingsClick = () => {
     closeMobileSidebar();
     void navigate({ to: "/settings" });
+  };
+  const handleForkClick = () => {
+    closeMobileSidebar();
+    void navigate({ to: "/settings/fork" });
   };
 
   const handleUsageClick = () => {
@@ -297,7 +308,7 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
   return (
     // Keep room for undo and updates at the minimum sidebar width.
     <SidebarMenu className="flex-row items-center @max-[14.5rem]:has-[[data-host-pressure]]:[&_[data-size=icon]]:max-w-6">
-      {isOnUtilityPage ? (
+      {onBotsPage ? null : isOnUtilityPage ? (
         <SidebarMenuItem className="min-w-0 flex-1">
           <SidebarMenuButton onClick={handleBackClick}>
             <ArrowLeftIcon />
@@ -323,6 +334,13 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
             label={gt`Settings`}
             onClick={handleSettingsClick}
           />
+          {footerItems.fork ? (
+            <SidebarUtilityItem
+              icon={<GitForkIcon />}
+              label={FORK_COPY.fork}
+              onClick={handleForkClick}
+            />
+          ) : null}
           {pullRequestsSupported && !hiddenEntries.includes("pullRequests") ? (
             <SidebarUtilityItem
               icon={<PullRequestGlyph.pullRequest />}
@@ -359,6 +377,16 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
             label={gt`Wrapped 2026`}
             onClick={handleWrappedClick}
           />
+          {footerItems.bots ? (
+            <SidebarUtilityItem
+              icon={<BotIcon />}
+              label={FORK_COPY.bots}
+              onClick={() => {
+                closeMobileSidebar();
+                void navigate({ to: "/bots" });
+              }}
+            />
+          ) : null}
         </>
       )}
       <SidebarThreadUndoNotice />
