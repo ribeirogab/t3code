@@ -29,6 +29,7 @@ describe("thread details items", () => {
       "relationships",
       "tasks",
       "usage",
+      "providerUsage",
       "context",
       "machineLoad",
       "environment",
@@ -38,6 +39,7 @@ describe("thread details items", () => {
       "git",
       "repositories",
       "servers",
+      "publishedPorts",
       "automations",
     ]);
   });

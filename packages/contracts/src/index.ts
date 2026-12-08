@@ -82,3 +82,6 @@ export * from "./settingsSecretValue.ts";
 export * from "./clientRpcPermissions.ts";
 
 export * from "./readAloud.ts";
+export * from "./fork/contextUsage.ts";
+export * from "./fork/publishedPorts.ts";
+export * from "./fork/forkFeatures.ts";
