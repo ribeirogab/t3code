@@ -19,6 +19,13 @@ export interface T3CodeOrchestrationOptions {
   readonly widgetRouting?: boolean;
 }
 
+import { forkOrchestrationInstructions } from "../fork/agentLanguageInstructions.ts";
+
+export {
+  forkOrchestrationInstructions,
+  forkOrchestrationSections,
+} from "../fork/agentLanguageInstructions.ts";
+
 // Codex truncates entries over 4,000 bytes; keep each section self-contained and below that limit.
 export const t3CodeOrchestrationSections = (
   nativeSubagents = true,
@@ -126,7 +133,7 @@ export function t3AcpInstructions(state: T3AcpInstructionState): string {
       ? [
           ...(state.hasBrowserTools ? [T3_CODE_BROWSER_TOOL_INSTRUCTIONS.trim()] : []),
           ...(state.hasDeviceTools ? [T3_CODE_DEVICE_TOOL_INSTRUCTIONS] : []),
-          T3_CODE_ORCHESTRATION_INSTRUCTIONS.trim(),
+          forkOrchestrationInstructions().trim(),
           ...(state.toolExposure === "deferred-proxy"
             ? [T3_CODE_ACP_DEFERRED_PROXY_INSTRUCTIONS]
             : []),
@@ -243,7 +250,7 @@ export function stripT3PromptInstructions(text: string): string {
 }
 
 const orchestrationInstructions = (hasDeviceTools: boolean, hasBrowserTools: boolean) =>
-  T3_CODE_ORCHESTRATION_INSTRUCTIONS +
+  forkOrchestrationInstructions() +
   (hasBrowserTools ? `\n${T3_CODE_BROWSER_TOOL_INSTRUCTIONS.trim()}\n` : "") +
   (hasDeviceTools ? `\n${T3_CODE_DEVICE_TOOL_INSTRUCTIONS}\n` : "");
 
