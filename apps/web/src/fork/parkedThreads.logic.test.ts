@@ -1,10 +1,12 @@
 import { scopedThreadKey, scopeThreadRef } from "@t3tools/client-runtime/environment";
+import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
 import { EnvironmentId, RuntimeRequestId, ThreadId } from "@t3tools/contracts";
 import * as DateTime from "effect/DateTime";
 import { describe, expect, it } from "vite-plus/test";
 
 import {
   parkedThreadHasOpenRequest,
+  partitionParkedThreadList,
   resolveParkedPlacement,
   resolveParkHoverAction,
   type ParkedThreadIds,
@@ -163,5 +165,42 @@ describe("resolveParkHoverAction", () => {
       lineage: { parentThreadId: testCase.parentThreadId },
     };
     expect(resolveParkHoverAction(thread, testCase.parkedThreadIds)).toBe(testCase.expected);
+  });
+});
+
+describe("partitionParkedThreadList", () => {
+  it("shelves parked threads, lists surfaced ones in Active, and lets neither drag", () => {
+    const thread = (id: string, overrides: Partial<ParkedThreadShell> = {}) =>
+      ({
+        ...shell({ id: ThreadId.make(id), ...overrides }),
+        archivedAt: null,
+        createdAt: "2026-11-01T00:00:00.000Z",
+        lineage: { parentThreadId: null },
+        pinnedAt: null,
+        settledOverride: "settled",
+      }) as unknown as EnvironmentThreadShell;
+    const parked = thread("parked");
+    const surfaced = thread("surfaced", approvalAt("2026-11-13T11:00:00.000Z"));
+    const settled = thread("settled");
+    const keys = new Set(
+      [parked, surfaced].map((t) => scopedThreadKey(scopeThreadRef(t.environmentId, t.id))),
+    );
+    const ids = (threads: ReadonlyArray<EnvironmentThreadShell>) => threads.map((t) => t.id);
+
+    const partition = partitionParkedThreadList(keys, {
+      threads: [parked, surfaced, settled],
+      now: "2026-11-13T12:00:00.000Z",
+    });
+
+    expect(ids(partition.parkedThreads)).toEqual(["parked"]);
+    expect(ids(partition.activeThreads)).toEqual(["surfaced"]);
+    expect(ids(partition.settledThreads)).toEqual(["settled"]);
+    expect(ids(partition.reorderableThreads)).toEqual(["settled"]);
+    expect(
+      ids(
+        partitionParkedThreadList(null, { threads: [parked], now: "2026-11-13T12:00:00.000Z" })
+          .settledThreads,
+      ),
+    ).toEqual(["parked"]);
   });
 });

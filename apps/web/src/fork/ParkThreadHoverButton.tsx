@@ -1,4 +1,5 @@
-import type { ScopedThreadRef } from "@t3tools/contracts";
+import { scopeThreadRef } from "@t3tools/client-runtime/environment";
+import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
 import { SquareParkingIcon, SquareParkingOffIcon } from "lucide-react";
 import type { MouseEvent as ReactMouseEvent } from "react";
 
@@ -8,11 +9,13 @@ import { cn } from "~/lib/utils";
 import { setThreadParked } from "./parkedThreadActions";
 import type { ParkedThreadMenuId } from "./parkedThreads.logic";
 
-export type ParkHoverSlimRow = {
+export type { ParkedThreadMenuId };
+
+type ParkHoverRow = {
+  readonly thread: Pick<EnvironmentThreadShell, "environmentId" | "id">;
   readonly variantAction: "settle" | "unsettle" | "unsnooze";
   readonly snoozeSupported: boolean;
   readonly settlementSupported: boolean;
-  readonly isWoke: boolean;
 };
 
 const BUTTON_CLASS_NAME =
@@ -21,23 +24,28 @@ const BUTTON_CLASS_NAME =
 const SLIM_REVEAL_CLASS_NAME =
   "pointer-events-none absolute inset-y-0 opacity-0 transition-opacity focus-visible:pointer-events-auto focus-visible:opacity-100 group-any-hover/sidebar-row:pointer-events-auto group-any-hover/sidebar-row:opacity-100";
 
-function slimRowOffsetClassName(row: ParkHoverSlimRow): string {
+function slimRowOffsetClassName(row: ParkHoverRow): string {
   if (row.variantAction === "unsnooze") return row.snoozeSupported ? "right-5" : "right-0 -mr-1";
   if (!row.settlementSupported) return "right-0 -mr-1";
   return row.variantAction === "unsettle" ? "right-5.5" : "right-5";
 }
 
 export function ParkThreadHoverButton(props: {
-  action: ParkedThreadMenuId;
-  threadRef: ScopedThreadRef;
-  slimRow?: ParkHoverSlimRow;
+  action: ParkedThreadMenuId | null;
+  row: ParkHoverRow;
+  slim?: { readonly isWoke: boolean };
 }) {
-  const label = props.action === "park" ? "Park thread" : "Unpark thread";
-  const Icon = props.action === "park" ? SquareParkingIcon : SquareParkingOffIcon;
+  const { action, row, slim } = props;
+  if (action === null) return null;
+  const label = action === "park" ? "Park thread" : "Unpark thread";
+  const Icon = action === "park" ? SquareParkingIcon : SquareParkingOffIcon;
   const handleClick = (event: ReactMouseEvent) => {
     event.preventDefault();
     event.stopPropagation();
-    void setThreadParked(props.threadRef, props.action === "park");
+    void setThreadParked(
+      scopeThreadRef(row.thread.environmentId, row.thread.id),
+      action === "park",
+    );
   };
   return (
     <Tooltip>
@@ -50,10 +58,10 @@ export function ParkThreadHoverButton(props: {
             onDoubleClick={(event) => event.stopPropagation()}
             className={cn(
               BUTTON_CLASS_NAME,
-              props.slimRow && [
+              slim && [
                 SLIM_REVEAL_CLASS_NAME,
-                slimRowOffsetClassName(props.slimRow),
-                props.slimRow.isWoke && "group-any-hover/sidebar-row:static",
+                slimRowOffsetClassName(row),
+                slim.isWoke && "group-any-hover/sidebar-row:static",
               ],
             )}
           />

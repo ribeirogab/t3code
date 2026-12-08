@@ -4,13 +4,26 @@ import type {
   UsageLimitSourceSnapshots,
   UsageLimitsReport,
 } from "@t3tools/contracts";
-import { collectProviderUsageLimits, remainingPercent } from "@t3tools/shared/usageLimits";
+import {
+  collectProviderUsageLimits,
+  paceRemainingPercent,
+  remainingPercent,
+} from "@t3tools/shared/usageLimits";
 import { limitsNotice } from "@t3tools/shared/usageLimitsCopy";
-
-import { paceMarkerPercent, windowDurationMins } from "./paceMarker";
 
 const EVEN_PACE_BAND = 5;
 const MINUTE = 60_000;
+const WEEK_MINS = 7 * 24 * 60;
+
+function windowDurationMins(window: ServerProviderUsageWindow): number | undefined {
+  return window.windowDurationMins ?? (window.kind === "weekly" ? WEEK_MINS : undefined);
+}
+
+function evenPacePercent(window: ServerProviderUsageWindow, now: number): number | null {
+  const durationMins = windowDurationMins(window);
+  if (durationMins === undefined) return null;
+  return paceRemainingPercent({ ...window, windowDurationMins: durationMins }, now);
+}
 
 export type ProviderPaceKind = "deficit" | "reserve" | "even";
 
@@ -35,7 +48,7 @@ export function weeklyWindow(
 }
 
 export function providerPace(window: ServerProviderUsageWindow, now: number): ProviderPace | null {
-  const tick = paceMarkerPercent(window, now);
+  const tick = evenPacePercent(window, now);
   if (tick === null) return null;
   const left = remainingPercent(window);
   const delta = left - tick;

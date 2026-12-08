@@ -23,17 +23,6 @@ import {
   McpAppUpdateModelContextInput,
 } from "./mcpApps.ts";
 import {
-  ForkContextUsage,
-  ForkContextUsageError,
-  ForkContextUsageInput,
-} from "./fork/contextUsage.ts";
-import {
-  ForkPublishedPortError,
-  ForkPublishedPorts,
-  ForkPublishedPortsInput,
-  ForkUnpublishPortInput,
-} from "./fork/publishedPorts.ts";
-import {
   PeerLink,
   PeerLinkClientPairingInput,
   PeerLinkLinkPairingInput,
@@ -561,9 +550,6 @@ export const WS_METHODS = {
   mcpAppsToolInfo: "mcpApps.toolInfo",
   mcpAppsReadResource: "mcpApps.readResource",
   mcpAppsUpdateModelContext: "mcpApps.updateModelContext",
-  forkContextUsage: "fork.contextUsage",
-  forkSubscribePublishedPorts: "fork.subscribePublishedPorts",
-  forkUnpublishPort: "fork.unpublishPort",
 
   providerUploadFeedback: "provider.uploadFeedback",
   providerMcpSignInStart: "provider.mcpSignIn.start",
@@ -1965,25 +1951,6 @@ const WsMcpAppsReadResourceRpc = Rpc.make(WS_METHODS.mcpAppsReadResource, {
   error: Schema.Union([McpAppRequestError, EnvironmentAuthorizationError]),
 });
 
-const WsForkSubscribePublishedPortsRpc = Rpc.make(WS_METHODS.forkSubscribePublishedPorts, {
-  payload: ForkPublishedPortsInput,
-  success: ForkPublishedPorts,
-  error: EnvironmentAuthorizationError,
-  stream: true,
-});
-
-const WsForkUnpublishPortRpc = Rpc.make(WS_METHODS.forkUnpublishPort, {
-  payload: ForkUnpublishPortInput,
-  success: Schema.Void,
-  error: Schema.Union([ForkPublishedPortError, EnvironmentAuthorizationError]),
-});
-
-const WsForkContextUsageRpc = Rpc.make(WS_METHODS.forkContextUsage, {
-  payload: ForkContextUsageInput,
-  success: ForkContextUsage,
-  error: Schema.Union([ForkContextUsageError, EnvironmentAuthorizationError]),
-});
-
 const WsProviderUploadFeedbackRpc = Rpc.make(WS_METHODS.providerUploadFeedback, {
   payload: ProviderUploadFeedbackInput,
   success: ProviderUploadFeedbackResult,
@@ -2910,9 +2877,6 @@ export const WsRpcGroup = RpcGroup.make(
   WsMcpAppsToolInfoRpc,
   WsMcpAppsReadResourceRpc,
   WsMcpAppsUpdateModelContextRpc,
-  WsForkContextUsageRpc,
-  WsForkSubscribePublishedPortsRpc,
-  WsForkUnpublishPortRpc,
   WsProviderUploadFeedbackRpc,
   WsProviderMcpSignInStartRpc,
   WsProviderMcpSignInCompleteRpc,

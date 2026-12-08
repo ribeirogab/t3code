@@ -1,5 +1,11 @@
 import { scopedThreadKey, scopeThreadRef } from "@t3tools/client-runtime/environment";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
+import {
+  partitionThreadList,
+  type PartitionableThread,
+  type PartitionThreadListInput,
+} from "@t3tools/client-runtime/state/thread-list";
+import { sortActiveThreadsByOrderKey } from "@t3tools/client-runtime/state/thread-sort";
 import type { ContextMenuItem, EnvironmentId, ThreadId } from "@t3tools/contracts";
 import * as DateTime from "effect/DateTime";
 
@@ -60,6 +66,26 @@ export function resolveParkedPlacement(
   return visitedAt >= askedAt ? "parked" : "surfaced";
 }
 
+export function partitionParkedThreadList<T extends PartitionableThread & ParkedThreadShell>(
+  parkedKeys: ReadonlySet<string> | null,
+  input: PartitionThreadListInput<T>,
+) {
+  const placement = (thread: T) => resolveParkedPlacement(thread, parkedKeys);
+  const partition = partitionThreadList({
+    ...input,
+    overrideThread: (thread, threadKey) =>
+      input.overrideThread?.(thread, threadKey) ??
+      (placement(thread) === null ? null : { section: "active", thread }),
+  });
+  const isParked = (thread: T) => placement(thread) === "parked";
+  return {
+    ...partition,
+    activeThreads: partition.activeThreads.filter((thread) => !isParked(thread)),
+    parkedThreads: sortActiveThreadsByOrderKey(partition.activeThreads.filter(isParked)),
+    reorderableThreads: partition.visibleThreads.filter((thread) => placement(thread) === null),
+  };
+}
+
 export function parkedThreadMenuItems(
   parked: boolean | null | undefined,
 ): ReadonlyArray<ContextMenuItem<ParkedThreadMenuId>> {
@@ -69,10 +95,6 @@ export function parkedThreadMenuItems(
       ? { id: "unpark", label: "Unpark thread", icon: "square-parking" }
       : { id: "park", label: "Park thread", icon: "square-parking" },
   ];
-}
-
-export function parkedThreadMenuTarget(action: string): boolean | null {
-  return action === "park" ? true : action === "unpark" ? false : null;
 }
 
 export type ParkedThreadIds = ReadonlyMap<EnvironmentId, ReadonlySet<ThreadId>>;

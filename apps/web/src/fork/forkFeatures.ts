@@ -19,22 +19,6 @@ export const FORK_FEATURES = [
     searchTerms: ["fork previous agents subagents archived thread details"],
   },
   {
-    key: "contextBreakdown",
-    section: "Thread details",
-    searchId: "fork-context-breakdown",
-    title: "Context breakdown",
-    description: "Open the Context row to see the tokens by category. Claude only.",
-    searchTerms: ["fork context window breakdown tokens category mcp memory claude"],
-  },
-  {
-    key: "paceMarker",
-    section: "Thread details",
-    searchId: "fork-pace-marker",
-    title: "Pace marker",
-    description: "Mark the even-use pace on the usage limit bars.",
-    searchTerms: ["fork pace marker usage limits weekly session bar tick"],
-  },
-  {
     key: "providerUsage",
     section: "Thread details",
     searchId: "fork-provider-usage",
@@ -49,23 +33,6 @@ export const FORK_FEATURES = [
     title: "Center chat beside thread details",
     description: "Center the chat in the free space left of the open Thread details card.",
     searchTerms: ["fork center chat thread details card free space lane layout middle"],
-  },
-  {
-    key: "newThreadNoProject",
-    section: "Chat",
-    searchId: "fork-new-thread-no-project",
-    title: "New thread without a project",
-    description:
-      "New thread opens with No project. Pick the project in the header or below the composer.",
-    searchTerms: ["fork new thread no project scratch picker header composer choose folder"],
-  },
-  {
-    key: "publishedPorts",
-    section: "Thread details",
-    searchId: "fork-published-ports",
-    title: "Published ports",
-    description: "Let agents publish tailnet URLs, and list them with a stop control.",
-    searchTerms: ["fork published ports tailnet tailscale serve url publish_port thread details"],
   },
   {
     key: "useAsGoal",

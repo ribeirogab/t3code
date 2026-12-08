@@ -6,6 +6,7 @@ import { m, type MessageResolver } from "../i18n/messages";
 import { parkedThreadMenuItems, type ParkedThreadMenuId } from "../fork/parkedThreads.logic";
 
 export type ThreadActionMenuId =
+  | ParkedThreadMenuId
   | "find"
   | "new-thread-on-branch"
   | "filter-by-project"
@@ -33,8 +34,7 @@ export type ThreadActionMenuId =
   | "copy-thread"
   | "copy-thread-id"
   | "archive"
-  | "delete"
-  | ParkedThreadMenuId;
+  | "delete";
 
 export type DraftActionMenuId =
   | "copy"

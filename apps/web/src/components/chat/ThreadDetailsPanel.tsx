@@ -25,12 +25,14 @@ import { ThreadAutomationsPanel } from "./ThreadAutomationsPanel";
 import { ThreadRelationshipsPanel } from "./ThreadRelationshipsControl";
 import { ThreadRepositorySections } from "./ThreadRepositorySections";
 import { ThreadServersPanel } from "./ThreadServersPanel";
-import { ThreadDetailsUsage, type ThreadDetailsUsageInput } from "./ThreadDetailsUsage";
-import { ForkThreadDetailsContext } from "../../fork/ThreadDetailsContextBreakdown";
+import {
+  ThreadDetailsContext,
+  ThreadDetailsUsage,
+  type ThreadDetailsUsageInput,
+} from "./ThreadDetailsUsage";
 import { ThreadDetailsTasks } from "./ThreadDetailsTasks";
 import type { TaskListPlan } from "../../session-logic";
 import { ForkThreadDetailsProviderUsage } from "../../fork/ThreadDetailsProviderUsage";
-import { ForkThreadDetailsPublishedPorts } from "../../fork/ThreadDetailsPublishedPorts";
 import { ThreadDetailsItemsMenuItems } from "./ThreadDetailsItemsMenu";
 import {
   resolveThreadDetailsOrder,
@@ -290,13 +292,6 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
             density === "full" && !props.draftId && visible.servers ? (
               <ThreadServersPanel environmentId={props.environmentId} threadId={props.threadId} />
             ) : null,
-          publishedPorts:
-            density === "full" && !props.draftId ? (
-              <ForkThreadDetailsPublishedPorts
-                environmentId={props.environmentId}
-                threadId={props.threadId}
-              />
-            ) : null,
           automations:
             density === "full" && !props.draftId && visible.automations ? (
               <ThreadAutomationsPanel
@@ -328,13 +323,7 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
           ) : null,
           context:
             visible.context && props.usage.contextWindow ? (
-              <ForkThreadDetailsContext
-                contextWindow={props.usage.contextWindow}
-                environmentId={props.environmentId}
-                threadId={props.draftId ? null : props.threadId}
-                providerInstanceId={props.usage.providerInstanceId}
-                providers={props.usage.providers}
-              />
+              <ThreadDetailsContext usage={props.usage.contextWindow} />
             ) : null,
           machineLoad: visible.machineLoad ? (
             <ThreadDetailsMachineLoad environmentId={props.environmentId} />

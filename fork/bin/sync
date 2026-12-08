@@ -15,6 +15,7 @@ git fetch origin "$fork_branch"
 git fetch --no-tags upstream "+refs/tags/${base_tag}:refs/tags/${base_tag}"
 git switch "$fork_branch"
 git pull --rebase origin "$fork_branch"
+"$script_dir/squash-fork"
 
 if ! git rebase "$base_tag"; then
   echo >&2

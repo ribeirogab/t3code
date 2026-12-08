@@ -33,6 +33,12 @@ describe("provider pace", () => {
     });
   });
 
+  it("assumes seven days for a weekly window without a duration", () => {
+    const { windowDurationMins: _duration, ...withoutDuration } = weekly(45, 151);
+    expect(providerPace(withoutDuration, now)).toMatchObject({ delta: -35, kind: "deficit" });
+    expect(providerPace({ ...withoutDuration, kind: "session" }, now)).toBeNull();
+  });
+
   it("has no pace without a reset time", () => {
     expect(providerPace({ ...weekly(10, 10), resetsAt: undefined }, now)).toBeNull();
   });

@@ -20,12 +20,12 @@ it.effect("reads the fork switches from the server settings when the server star
         Layer.provide(
           ServerSettings.layerTest({
             agentLanguage: "Brazilian Portuguese",
-            forkFeatures: { master: true, features: { publishedPorts: false } },
+            forkFeatures: { master: true, features: { agentSwapCap: false } },
           }),
         ),
       ),
     );
-    assert.isFalse(forkFeatureActive("publishedPorts"));
+    assert.isFalse(forkFeatureActive("agentSwapCap"));
     assert.isTrue(forkFeatureActive("parkedThreads"));
     assert.equal(forkAgentLanguage(), "Brazilian Portuguese");
   }).pipe(Effect.scoped),

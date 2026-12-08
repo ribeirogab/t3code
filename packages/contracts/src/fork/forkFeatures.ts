@@ -1,12 +1,7 @@
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 
-export type ForkServerFeature =
-  | "contextBreakdown"
-  | "publishedPorts"
-  | "parkedThreads"
-  | "agentLanguage"
-  | "agentSwapCap";
+export type ForkServerFeature = "parkedThreads" | "agentLanguage" | "agentSwapCap";
 
 export const ForkFeatureSettings = Schema.Struct({
   master: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(true))),
@@ -40,20 +35,9 @@ export function isForkFeatureOn(settings: ForkFeatureSettings, feature: string):
 }
 
 let activeForkFeatureSettings = DEFAULT_FORK_FEATURE_SETTINGS;
-const settingsListeners = new Set<() => void>();
 
 export function setActiveForkFeatureSettings(settings: ForkFeatureSettings): void {
   activeForkFeatureSettings = settings;
-  for (const listener of settingsListeners) listener();
-}
-
-export function onForkFeatureSettingsChange(listener: () => void): Disposable {
-  settingsListeners.add(listener);
-  return {
-    [Symbol.dispose]: () => {
-      settingsListeners.delete(listener);
-    },
-  };
 }
 
 export function forkFeatureActive(feature: ForkServerFeature): boolean {

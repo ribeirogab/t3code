@@ -288,6 +288,7 @@ sync_branch() {
   fi
 
   log "Rebasing ${fork_branch} onto ${base_tag}"
+  (cd "$repo" && "$repo/fork/bin/squash-fork")
   if ! git -C "$repo" rebase "$base_tag"; then
     local conflicts
     conflicts="$(git -C "$repo" diff --name-only --diff-filter=U)"

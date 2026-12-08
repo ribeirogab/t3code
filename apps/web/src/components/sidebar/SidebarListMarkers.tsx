@@ -3,7 +3,6 @@ import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { type ReactNode, useLayoutEffect } from "react";
 import { cn } from "~/lib/utils";
-import { FORK_COPY } from "~/fork/forkCopy";
 import {
   animateSidebarLayoutChanges,
   sidebarMarkerId,
@@ -11,7 +10,7 @@ import {
 } from "../Sidebar.logic";
 import { SIDEBAR_SORTABLE_DRAG_DISABLED } from "./SidebarThreadRow";
 
-function SortableSidebarMarker(props: {
+export function SortableSidebarMarker(props: {
   marker: SidebarListMarker;
   className?: string;
   children?: ReactNode;
@@ -112,11 +111,10 @@ export function SidebarDragBoundary(props: {
 }
 
 export function SidebarSectionHeader(props: {
-  marker: "working-header" | "snoozed-header" | "parked-header" | "settled-header";
+  marker: "working-header" | "snoozed-header" | "settled-header";
   label: string;
   /** A muted trailing count. */
   count: number;
-  attention?: boolean;
   className?: string;
   dragging?: boolean;
   isDropTarget?: boolean;
@@ -127,9 +125,7 @@ export function SidebarSectionHeader(props: {
       ? "working"
       : props.marker === "snoozed-header"
         ? "snoozed"
-        : props.marker === "parked-header"
-          ? "parked"
-          : "settled";
+        : "settled";
   return (
     <SortableSidebarMarker
       marker={props.marker}
@@ -142,18 +138,7 @@ export function SidebarSectionHeader(props: {
         expanded={props.toggle.expanded}
         tone={props.isDropTarget ? "accent" : props.dragging ? "emphasized" : "muted"}
         data-testid={`sidebar-${shelf}-shelf-toggle`}
-        accessory={
-          <>
-            {props.attention ? (
-              <span
-                role="img"
-                aria-label={FORK_COPY.needsAttention}
-                className="size-1.5 shrink-0 rounded-full bg-warning"
-              />
-            ) : null}
-            <span className="font-normal tabular-nums">{props.count}</span>
-          </>
-        }
+        accessory={<span className="font-normal tabular-nums">{props.count}</span>}
       >
         {props.label}
       </CollapsibleSectionHeader>

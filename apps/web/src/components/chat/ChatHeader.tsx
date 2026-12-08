@@ -51,8 +51,6 @@ import { textDirection } from "~/textDirection";
 import { useClientSettings } from "../../hooks/useSettings";
 import { GuestShareIndicator } from "./GuestShareControls";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
-import { useDraftProjectPickerOpener } from "~/fork/useDraftProjectPicker";
-import { FORK_COPY } from "~/fork/forkCopy";
 
 interface ChatHeaderProps {
   activeThreadEnvironmentId: EnvironmentId;
@@ -101,7 +99,6 @@ export const ChatHeader = memo(function ChatHeader({
       ? gt`No project`
       : resolveProjectDisplayTitle(activeProject, projects, projectGroupingSettings)
     : undefined;
-  const openDraftProjectPicker = useDraftProjectPickerOpener(isServerThread);
   const activeProjectCwd = activeProject?.workspaceRoot ?? null;
   const interfaceFont = useClientSettings((settings) => settings.fontFamilySans);
   const breadcrumbContainerRef = useRef<HTMLDivElement>(null);
@@ -292,25 +289,17 @@ export const ChatHeader = memo(function ChatHeader({
                 render={
                   <button
                     type="button"
-                    aria-label={
-                      openDraftProjectPicker
-                        ? FORK_COPY.chooseProject
-                        : gt`New thread in ${{ project: activeProjectName }}`
-                    }
-                    onClick={openDraftProjectPicker ?? onNewThreadInProject}
+                    aria-label={gt`New thread in ${{ project: activeProjectName }}`}
+                    onClick={onNewThreadInProject}
                     className="inline-flex min-w-0 max-w-full cursor-pointer items-center gap-1.5 rounded-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
                   />
                 }
                 label={
-                  openDraftProjectPicker ? (
-                    FORK_COPY.chooseProject
-                  ) : (
-                    <>
-                      <T>
-                        New thread in <Var>{activeProjectName}</Var>
-                      </T>
-                    </>
-                  )
+                  <>
+                    <T>
+                      New thread in <Var>{activeProjectName}</Var>
+                    </T>
+                  </>
                 }
               >
                 <ProjectFavicon project={activeProject} className="size-3.5" />
@@ -320,7 +309,6 @@ export const ChatHeader = memo(function ChatHeader({
                   showTitle={false}
                   variant="cap-aligned"
                 />
-                {openDraftProjectPicker ? <ChevronDownIcon className="size-3 shrink-0" /> : null}
               </SharedTooltipTrigger>
             </WorkspaceBreadcrumbItem>
             <WorkspaceBreadcrumbSeparator>

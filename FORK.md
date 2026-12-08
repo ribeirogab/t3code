@@ -22,12 +22,12 @@ Every change goes through a pull request into `custom`. Do not commit or push to
 - Keep fork changes free of database migrations. An upstream build cannot open a database that has a migration it does not know, so `fork/bin/use official` would fail.
 - Every feature that changes what the app shows or does, or what agents get, has a toggle in **Settings → Fork**. Add it to `FORK_FEATURES` in `apps/web/src/fork/forkFeatures.ts` with the `section` that it changes: `Sidebar`, `Thread details`, `Chat` for the thread view, or `Agents` for what agents get. Add a section to `FORK_FEATURE_SECTIONS` only when no section fits. New features are on by default. A toggle whose on state hides an upstream control is off by default: add it to `DEFAULT_OFF_FORK_FEATURES` in `packages/contracts/src/fork/forkFeatures.ts`.
 - In the app, read the toggle with `useForkFeature` in components and with `isForkFeatureEnabled` in event handlers. When the feature has a part on the server, add its key to `ForkServerFeature` in `packages/contracts/src/fork/forkFeatures.ts`, and read it on the server with `forkFeatureActive`. Gate each behavior with its own toggle, not with the master switch only.
-- With the toggle off, or with the **Fork features** master switch off, the app and the server behave like upstream. This includes the tool definitions that agents read, the stored data, and the background work. A fork MCP tool goes in `FORK_TOOLS` in `apps/server/src/fork/forkToolGates.ts`, so that the server hides it while its toggle is off. A fork change to an upstream tool definition must also give agents the upstream definition while its toggle is off. Fork text for agents keeps the upstream text when its toggle is off.
+- With the toggle off, or with the **Fork features** master switch off, the app and the server behave like upstream. This includes the tool definitions that agents read, the stored data, and the background work. A fork MCP tool needs a `McpServer.visibility` gate on `forkFeatureActive` in `apps/server/src/mcp/McpHttpServer.ts`, so that the server hides it while its toggle is off. A fork change to an upstream tool definition must also give agents the upstream definition while its toggle is off. Fork text for agents keeps the upstream text when its toggle is off.
 - The toggles are the shared server setting `forkFeatures` in `settings.json`. The app writes them to every connected server.
 - Fork copy stays in English and out of the translation catalogs. `apps/web/src/fork/` is exempt from the lint rule `t3code/no-untranslated-copy`. In an upstream file, take a fork string from `FORK_COPY` in `apps/web/src/fork/forkCopy.ts`. Do not wrap fork copy in `gt()`, `msg()`, or `<T>`: `vp run i18n:check` then asks for the key in every locale catalog.
 
 1. `git fetch origin && git switch -c fork/<change> origin/custom`
-2. Put new code in new files under `fork/`, `apps/web/src/fork/`, `apps/server/src/fork/`, `packages/contracts/src/fork/`, or `packages/provider-core/src/fork/`. In upstream files, change as few lines as possible, for example one import and one call. Each changed upstream line can conflict on a rebase.
+2. Put new code in new files under `fork/`, `apps/web/src/fork/`, `apps/server/src/fork/`, `packages/contracts/src/fork/`, or `packages/provider-core/src/fork/`. In upstream files, change as few lines as possible, for example one import and one call. Each changed upstream line can conflict on a rebase. Wrap or compose an upstream function from a fork module instead of editing its body, and do not reformat an upstream block: every reindented line counts. `fork/bin/footprint` lists the fork lines in each upstream file with the upstream commits of the last 30 days, and `Fork CI` prints it for every pull request, before and after. A file with many upstream commits conflicts almost every day.
 3. Run the typecheck, the lint, the format check, and the tests of the area you changed.
    `fork-ci.yml` runs `vp run check:changed` on every pull request into `custom`. This check replaces a local `vp run check:changed` as the gate before the merge.
 4. Push the branch and open a pull request into `custom` with the title `fork: <change>`.
@@ -39,7 +39,7 @@ Every change goes through a pull request into `custom`. Do not commit or push to
    gh pr merge <number> --squash --delete-branch
    ```
 
-   The daily rebase rewrites `custom`, so rebase the branch right before the merge. Git drops the old copies of the fork commits. The squash keeps one `fork: <change>` commit per change.
+   The daily rebase rewrites `custom`, so rebase the branch right before the merge. Git drops the old copies of the fork commits. The squash keeps one `fork: <change>` commit per change until the next rebase onto a nightly joins them.
 
 7. Make a release from the new `custom` with `fork/bin/release`. See [Release flow](#release-flow).
 
@@ -107,6 +107,8 @@ gh workflow run fork-nightly.yml
 ```
 
 The daily run skips a `custom` that already contains the nightly, so the last command makes the release. The release closes the issue.
+
+Every rebase onto a nightly first joins the fork commits into one `fork: fork changes` commit, whose message lists the commits it joined (`fork/bin/squash-fork`). The conflicts then come in one round, and the issue lists all of them. `fork/bin/upstream-base` finds where the fork commits start: the newest commit whose subject does not start with `fork:`.
 
 Most nightlies change `apps/server/src/provider/agentContextBudget.json`, and so do fork changes. The workflow's rebase merges that file with `fork/bin/merge-budget`: each value becomes ours + theirs − base. In a local rebase, merge it by hand the same way.
 

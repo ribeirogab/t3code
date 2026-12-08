@@ -162,8 +162,7 @@ import { useThreadHasUnsentDraft } from "../../composerDraftStore";
 import { ThreadDetailsIssueRows } from "../chat/ThreadDetailsIssueRows";
 import { IssueGlyph, issueStatePresentation } from "../issue/issuePresentation";
 import { useThreadIntentPrefetch } from "./useThreadIntentPrefetch";
-import { ParkThreadHoverButton } from "~/fork/ParkThreadHoverButton";
-import type { ParkedThreadMenuId } from "~/fork/parkedThreads.logic";
+import { ParkThreadHoverButton, type ParkedThreadMenuId } from "~/fork/ParkThreadHoverButton";
 
 // The fields thread rows show. Provider status pushes refresh `checkedAt`,
 // status and auth on every provider; leaving those out keeps each
@@ -1900,18 +1899,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
                     </span>
                   )}
                 </span>
-                {parkAction ? (
-                  <ParkThreadHoverButton
-                    action={parkAction}
-                    threadRef={threadRef}
-                    slimRow={{
-                      variantAction,
-                      isWoke,
-                      snoozeSupported: props.snoozeSupported,
-                      settlementSupported: props.settlementSupported,
-                    }}
-                  />
-                ) : null}
+                <ParkThreadHoverButton action={parkAction} row={props} slim={{ isWoke }} />
                 {variantAction === "unsnooze" ? (
                   !props.snoozeSupported ? null : (
                     <button
@@ -2142,9 +2130,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
                         environmentId={thread.environmentId}
                       />
                     ) : null}
-                    {parkAction ? (
-                      <ParkThreadHoverButton action={parkAction} threadRef={threadRef} />
-                    ) : null}
+                    <ParkThreadHoverButton action={parkAction} row={props} />
                     {props.settlementSupported ? (
                       <SharedTooltipTrigger
                         side="right"
