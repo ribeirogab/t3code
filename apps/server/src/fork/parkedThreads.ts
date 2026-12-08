@@ -37,7 +37,7 @@ export function settlementKey(settings: ParkedSettings): string {
   return forkFeatureActive("parkedThreads") ? JSON.stringify(settings.parkedThreadIds) : "";
 }
 
-export function settleCommand(
+function settleCommand(
   thread: OrchestrationV2ThreadShell,
   isIdle: (thread: OrchestrationV2ThreadShell) => boolean,
 ): "thread.auto-settle" | "thread.settle" | null {
