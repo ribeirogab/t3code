@@ -5,7 +5,7 @@ import { buildRuntimeInstructions } from "@t3tools/provider-core/server/runtimeI
 import {
   T3_CODE_BROWSER_TOOL_INSTRUCTIONS,
   T3_CODE_DEVICE_TOOL_INSTRUCTIONS,
-  t3CodeOrchestrationSections,
+  forkOrchestrationSections,
 } from "@t3tools/provider-core/server/orchestrationInstructions";
 
 /** Codex silently truncates additionalContext values over 1,000 tokens, counted as UTF-8 bytes / 4. */
@@ -54,7 +54,7 @@ export function buildCodexAdditionalContext(
     ...Object.fromEntries(
       (captain
         ? []
-        : t3CodeOrchestrationSections(availability.nativeSubagents, {
+        : forkOrchestrationSections(availability.nativeSubagents, {
             themeRouting: true,
             widgetRouting: availability.homeWidgets === true,
           })

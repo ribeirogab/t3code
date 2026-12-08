@@ -6,7 +6,8 @@ import {
 import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import type { ThreadCaptain } from "@t3tools/contracts/orchestrationV2";
 import { useMessages } from "gt-react";
-import { type ComponentProps, useLayoutEffect } from "react";
+import { type ComponentProps, type ReactNode, useLayoutEffect } from "react";
+import { withoutBotPrompt } from "../../fork/botThreads.logic";
 import { useIncrementalTimelineEntries } from "../../hooks/useIncrementalTimelineEntries";
 import type { TimelineEntriesInput, TimelineEntry } from "../../session-logic";
 import {
@@ -43,6 +44,7 @@ export function ThreadTimeline({
   captainWorking,
   captainCounts,
   onShowCaptainActivity,
+  botRunLead,
   ...timelineProps
 }: Omit<ComponentProps<typeof MessagesTimeline>, "timelineEntries"> & {
   /** Null until the thread's detail may load; see resolveThreadDetailRef. */
@@ -59,6 +61,7 @@ export function ThreadTimeline({
   captainWorking: boolean;
   captainCounts: CaptainCounts;
   onShowCaptainActivity: () => void;
+  botRunLead?: ReactNode;
 }) {
   const m = useMessages();
   const allTurnItems = useTimelineVisibleTurnItems(threadDetailRef);
@@ -90,7 +93,7 @@ export function ThreadTimeline({
     },
     remembered,
   );
-  const entries = draftEntries ?? serverEntries;
+  const entries = botRunLead ? withoutBotPrompt(serverEntries) : (draftEntries ?? serverEntries);
   const displayedEntries = resolveThreadSwitchTimeline({
     loading: entries.length === 0 && syncing,
     activeThreadKey,
@@ -119,6 +122,7 @@ export function ThreadTimeline({
                 ),
               }
             : {})}
+          leading={botRunLead}
           syncing={syncing}
           awaitingSync={awaitingSync}
           timelineEntries={displayedEntries}
